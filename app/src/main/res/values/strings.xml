@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">IR Sender</string>
-    <string name="hex_input_hint">Enter HEX IR code</string>
     <string name="send_dec_hint">Enter DEC IR code (space- or comma-separated)</string>
     <string name="send_button">Send</string>
 </resources>
