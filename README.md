@@ -31,10 +31,13 @@ from [danielweidman/pixmob-ir-reverse-engineering](https://github.com/danielweid
 
 ## Trying it on a wristband
 
-- **Show**: the song playing, with the screen lit as the wristband is (the same frames drive both), its show strip, a track bar to drag and previous / next. The app follows the music app picked in Settings through its media browser service, as Android Auto does, so no permission is needed; Symfonium accepts any app, Spotify refuses. Songs with a show start their show by themselves.
+- **Show**: the song playing, with the screen lit as the wristband is (the same frames drive both), its show strip, a track bar to drag and previous / next. The app follows the music app picked in Settings through its media browser service, as Android Auto does, so no permission is needed; Symfonium accepts any app, Spotify refuses. Songs with a show start their show by themselves: a show belongs to the song with its title and artist (case,
+  "(Live)" and " - Remastered" aside). A song playing without one gets **Pick its show**, which moves a
+  recorded or imported show to that song, or copies a bundled one.
 - **Songs**: every show with its real strip at one time scale; one tap asks the music app for the song (Symfonium through its API) and the show follows it. With no music app the show runs from 0:00.
 - **Manual**: **Simple** holds a color in one tap and has Flash, Hold, Off and the effects on chips; **Advanced** has color, envelope, chance and group (0 = all), live effects with BPM and tap tempo, firmware identification, group scan, raw IR and the log. **Rec** in the bar records the buttons over the song from that point until stopped; the rest of the show stays.
-- **Settings**: the music app to follow, Import and Share of show files, infrared status.
+- **Settings**: the music app to follow, Import and Share of show files, infrared status. An imported show
+  replaces the one of the same song, and takes over at once if that song is on.
 
 ## Shows
 
@@ -52,17 +55,19 @@ from [danielweidman/pixmob-ir-reverse-engineering](https://github.com/danielweid
 }
 ```
 
-- `hold`: the color stays on, fading in over `fade` ms, until the next hold, off or effect. `off` holds black.
-- `effect`: a Live effect at `bpm` (the song's by default), steps counted from `at`.
+- `hold`: the color stays on, fading in over `fade` ms, until the next hold, off or effect. `off` holds black;
+  with `fade` it fades out whatever is on.
+- `effect`: a Live effect at `bpm` (the song's by default), steps counted from `at`. `confetti` flashes the
+  `colors` list in turn, one a step, or random hues without it.
 - `flash`: one flash (`attack`, `sustain`, `release` in ms, `chance` in %) over the hold, which comes back after it.
 - Any other `type` is a command in `CommandSpec` format (e.g. `setColor`), sent once.
 - `at` is `m:ss.s` or seconds; `group` (0 = all) works on every cue; `program` lists commands sent when the show starts.
 
-The bundled Coldplay shows are not the concert's: cues sit on the vocal lines of the studio versions (timed
-from synced lyrics), with the colors and moves the Music of the Spheres show uses in public captures (holds
-with a 3840 ms sustain resent every few seconds, fades to black, glows with 32% chance, flashes). The real
-per-song sequences are not public: the only concert recording (danielweidman's `datalog.txt`) holds ~800
-frames over half an hour, without song names.
+The bundled Coldplay shows are not the concert's. A Sky Full of Stars was written in the show editor; in the
+other five, cues sit on the vocal lines of the studio versions (timed from synced lyrics), with the colors and
+moves the Music of the Spheres show uses in public captures (holds with a 3840 ms sustain resent every few
+seconds, fades to black, glows with 32% chance, flashes). The real per-song sequences are not public: the only
+concert recording (danielweidman's `datalog.txt`) holds ~800 frames over half an hour, without song names.
 
 ## Show editor
 
@@ -73,6 +78,9 @@ same origin), play it, and lay lights, effects and flashes on the timeline under
   for as long as the key is down; F drops a flash at the playhead;
 - drag across the sequence to select a passage, right-click and **Salva come macro**; macros stay in the
   browser for every song and each insert is an independent copy (drag one onto the timeline);
+- a selected light fades in and out over the times the wristband supports (up to 3.84 s): the fade-out
+  is exported as an `off` with `fade`, timed to end dark with the light;
+- a confetti takes a list of colors (up to 12) that it flashes in turn;
 - the preview at the top right plays the wristband as the app's Show screen does;
 - **Esporta per l'app** downloads `Artist - Title.json`: in the app, Settings, Import a show. Title and
   artist must match what the music app reports, as the app finds shows by them.
