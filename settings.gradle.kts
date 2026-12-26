@@ -20,4 +20,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "IR Sender"
-include(":app")
+include(":app", ":core")
