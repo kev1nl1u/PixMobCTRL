@@ -1,9 +1,111 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.IRSender" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- One dark scheme: the app is used in a dim room with eyes on the wristband -->
+    <style name="Theme.IRSender" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/led</item>
+        <item name="colorOnPrimary">@color/on_led</item>
+        <item name="colorPrimaryContainer">@color/led_container</item>
+        <item name="colorOnPrimaryContainer">@color/led</item>
+        <item name="colorSecondary">@color/ink_muted</item>
+        <item name="colorOnSecondary">@color/on_led</item>
+        <item name="colorSecondaryContainer">@color/shell_highest</item>
+        <item name="colorOnSecondaryContainer">@color/ink</item>
+        <item name="colorTertiary">@color/led</item>
+        <item name="colorOnTertiary">@color/on_led</item>
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">@color/on_error</item>
+        <item name="android:colorBackground">@color/shell</item>
+        <item name="colorOnBackground">@color/ink</item>
+        <item name="colorSurface">@color/shell</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorSurfaceVariant">@color/shell_high</item>
+        <item name="colorOnSurfaceVariant">@color/ink_muted</item>
+        <item name="colorSurfaceContainerLowest">@color/shell</item>
+        <item name="colorSurfaceContainerLow">@color/shell_low</item>
+        <item name="colorSurfaceContainer">@color/shell_container</item>
+        <item name="colorSurfaceContainerHigh">@color/shell_high</item>
+        <item name="colorSurfaceContainerHighest">@color/shell_highest</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outline_soft</item>
+        <item name="android:windowBackground">@color/shell</item>
+
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.IRSender.SongTitle</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.IRSender.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.IRSender.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.IRSender.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.IRSender.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.IRSender.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.IRSender.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.IRSender.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.IRSender.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.IRSender.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.IRSender.LabelSmall</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Material3.BottomSheetDialog</item>
     </style>
 
-    <style name="Theme.IRSender" parent="Base.Theme.IRSender"/>
+    <style name="TextAppearance.IRSender.SongTitle" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/archivo_expanded</item>
+        <item name="android:fontFamily">@font/archivo_expanded</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">40sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:lineSpacingMultiplier">0.95</item>
+    </style>
+    <style name="TextAppearance.IRSender.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+    <style name="TextAppearance.IRSender.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+    <style name="TextAppearance.IRSender.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+    <style name="TextAppearance.IRSender.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+    <style name="TextAppearance.IRSender.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+    </style>
+    <style name="TextAppearance.IRSender.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+    </style>
+    <style name="TextAppearance.IRSender.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+    </style>
+    <style name="TextAppearance.IRSender.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+    <style name="TextAppearance.IRSender.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+    <style name="TextAppearance.IRSender.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+    <!-- Times and BPM line up as they change -->
+    <style name="TextAppearance.IRSender.Numbers" parent="TextAppearance.IRSender.LabelMedium">
+        <item name="android:fontFeatureSettings">"tnum"</item>
+    </style>
+    <style name="TextAppearance.IRSender.Log" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">monospace</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">11sp</item>
+    </style>
 </resources>

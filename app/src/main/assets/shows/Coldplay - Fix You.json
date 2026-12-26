@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Fix You",
+    "artist": "Coldplay",
+    "album": "X&Y",
+    "year": 2005,
+    "duration": "4:56",
+    "bpm": 69,
+    "cues": [
+      { "at": "0:00.0", "type": "off" },
+      { "at": "0:01.0", "type": "hold", "color": "#603000", "fade": 3840 },
+      { "at": "0:11.3", "type": "effect", "effect": "glow", "color": "#904800" },
+      { "at": "0:39.1", "type": "hold", "color": "#904800", "fade": 3840 },
+      { "at": "1:09.2", "type": "hold", "color": "#FCD4A0", "fade": 3840 },
+      { "at": "1:30.5", "type": "hold", "color": "#603000", "fade": 2400 },
+      { "at": "1:36.1", "type": "effect", "effect": "glow", "color": "#FCD4A0" },
+      { "at": "2:05.6", "type": "hold", "color": "#FCD4A0", "fade": 3840 },
+      { "at": "2:27.0", "type": "effect", "effect": "glow", "color": "#FCD4A0" },
+      { "at": "2:50.0", "type": "effect", "effect": "twinkle", "color": "#FCFCFC" },
+      { "at": "3:12.0", "type": "hold", "color": "#FCFCFC", "fade": 3840 },
+      { "at": "3:22.0", "type": "flash", "color": "#FCD4A0", "release": 960 },
+      { "at": "3:28.4", "type": "flash", "color": "#FCD4A0", "release": 960 },
+      { "at": "3:35.7", "type": "flash", "color": "#FCD4A0", "release": 960 },
+      { "at": "3:48.9", "type": "hold", "color": "#FCD4A0", "fade": 192 },
+      { "at": "3:55.4", "type": "flash", "color": "#FCFCFC", "release": 960 },
+      { "at": "4:03.2", "type": "flash", "color": "#FCFCFC", "release": 960 },
+      { "at": "4:10.2", "type": "hold", "color": "#904800", "fade": 3840 },
+      { "at": "4:16.9", "type": "hold", "color": "#FCD4A0", "fade": 3840 },
+      { "at": "4:34.0", "type": "off", "fade": 3840 }
+    ]
+  }
+]

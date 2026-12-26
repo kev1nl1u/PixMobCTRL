@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/navShow" android:icon="@drawable/ic_nav_light_mode" android:title="@string/nav_show"/>
+    <item android:id="@+id/navSongs" android:icon="@drawable/ic_nav_library_music" android:title="@string/nav_songs"/>
+    <item android:id="@+id/navManual" android:icon="@drawable/ic_nav_tune" android:title="@string/nav_manual"/>
+</menu>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<font-family xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:tools="http://schemas.android.com/tools"
+        tools:ignore="UnusedAttribute">
+    <font android:font="@font/archivo_variable" android:fontStyle="normal" android:fontWeight="400"
+            android:fontVariationSettings="'wght' 700, 'wdth' 125"
+            app:font="@font/archivo_variable" app:fontStyle="normal" app:fontWeight="400"
+            app:fontVariationSettings="'wght' 700, 'wdth' 125"/>
+    <font android:font="@font/archivo_variable" android:fontStyle="normal" android:fontWeight="700"
+            android:fontVariationSettings="'wght' 760, 'wdth' 125"
+            app:font="@font/archivo_variable" app:fontStyle="normal" app:fontWeight="700"
+            app:fontVariationSettings="'wght' 760, 'wdth' 125"/>
+</font-family>

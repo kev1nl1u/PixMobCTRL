@@ -1,178 +1,243 @@
 package `in`.lkev.irsender
 
-import android.content.Context
+import android.animation.ValueAnimator
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
-import android.util.Log
-import android.widget.Button
-import android.widget.TextView
-import android.widget.Toast
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.view.WindowManager
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
+import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
+import `in`.lkev.pixmob.Command
+import `in`.lkev.pixmob.Rgb
 
-import `in`.lkev.irsender.utils.IRManager
+class MainActivity : AppCompatActivity(), ShowController.Ui {
+    private enum class Page { SHOW, SONGS, MANUAL, SETTINGS }
 
-class MainActivity : AppCompatActivity() {
+    private lateinit var controller: ShowController
+    private lateinit var showPage: ShowPage
+    private lateinit var songsPage: SongsPage
+    private lateinit var manualPage: ManualPage
+    private lateinit var settingsPage: SettingsPage
+    private lateinit var nav: BottomNavigationView
+    private lateinit var pages: Map<Page, View>
+    private var page = Page.SHOW
+    private var beforeSettings = Page.SHOW
+    private var ramp = Ramp.UNLIT
+    private var rampAnimator: ValueAnimator? = null
+    private val ui = Handler(Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() {
+            when (page) {
+                Page.SHOW -> showPage.tick()
+                Page.SONGS -> songsPage.tick()
+                else -> {}
+            }
+            ui.postDelayed(this, TICK_MS)
+        }
+    }
+    private val back = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = if (page == Page.SETTINGS) open(beforeSettings) else open(Page.SHOW)
+    }
+    private val importFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(::importShow) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        val log = findViewById<TextView>(R.id.logTextView)
+        controller = ShowController(this, this)
+        val openSettings = { openSettings() }
+        showPage = ShowPage(findViewById(R.id.pageShow), controller, { open(Page.SONGS) }, openSettings)
+        songsPage = SongsPage(findViewById(R.id.pageSongs), controller, openSettings) { open(Page.SHOW) }
+        manualPage = ManualPage(findViewById(R.id.pageManual), controller, openSettings, ::onMessage)
+        settingsPage = SettingsPage(findViewById(R.id.pageSettings), controller, { open(beforeSettings) }, ::pickImport, ::pickShare)
+        nav = findViewById(R.id.nav)
+        pages = mapOf(
+            Page.SHOW to findViewById(R.id.pageShow),
+            Page.SONGS to findViewById(R.id.pageSongs),
+            Page.MANUAL to findViewById(R.id.pageManual),
+            Page.SETTINGS to findViewById(R.id.pageSettings),
+        )
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+        val toolbars = listOf(showPage.toolbar, songsPage.toolbar, manualPage.toolbar, settingsPage.toolbar)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            toolbars.forEach { it.updatePadding(top = bars.top, left = bars.left, right = bars.right) }
             insets
         }
-
-        val irManager = IRManager(this)
-
-        val sendDecButton = findViewById<Button>(R.id.sendDecButton)
-        val decInput = findViewById<android.widget.EditText>(R.id.decInput)
-        sendDecButton.setOnClickListener {
-            if (!irManager.hasIrEmitter()) {
-                Toast.makeText(this, "This device has no IR emitter", Toast.LENGTH_LONG).show()
-                return@setOnClickListener
-            }
-            val inputText = decInput.text.toString().trim()
-            if (inputText.isEmpty()) {
-                Toast.makeText(this, "Please enter a decimal pattern", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            val freqHz = 38_000
-            val patternUsInt = try {
-                parseDecPattern(inputText)
-            } catch (e: IllegalArgumentException) {
-                Toast.makeText(this, e.localizedMessage ?: e.toString(), Toast.LENGTH_LONG).show()
-                return@setOnClickListener
-            }
-            if (patternUsInt.isEmpty()) {
-                Toast.makeText(this, "Pattern is empty", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            Thread {
-                try {
-                    try {
-                        irManager.transmit(freqHz, patternUsInt, log)
-
-                    } catch (_: SecurityException) {
-                        runOnUiThread {
-                            Toast.makeText(this, "Access denied: IR transmit is restricted on this device. Check app permissions or OEM settings.", Toast.LENGTH_LONG).show()
-                            openAppSettings()
-                        }
-                        return@Thread
-                    } catch (e: Exception) {
-                        Log.e("IRSender", "IR transmit failed", e)
-                        runOnUiThread {
-                            Toast.makeText(this, "IR transmit failed: ${e.localizedMessage ?: e.toString()}", Toast.LENGTH_LONG).show()
-                        }
-                        return@Thread
-                    }
-                    runOnUiThread {
-                        Toast.makeText(this, "Sent DEC IR at ${freqHz / 1000} kHz", Toast.LENGTH_SHORT).show()
-                    }
-                } catch (e: IllegalArgumentException) {
-                    Log.e("IRSender", "Invalid DEC format", e)
-                    runOnUiThread {
-                        Toast.makeText(this, e.localizedMessage ?: e.toString(), Toast.LENGTH_LONG).show()
-                    }
-                }
-            }.start()
-
+        nav.setOnItemSelectedListener { item ->
+            show(
+                when (item.itemId) {
+                    R.id.navSongs -> Page.SONGS
+                    R.id.navManual -> Page.MANUAL
+                    else -> Page.SHOW
+                },
+            )
+            true
         }
+        onBackPressedDispatcher.addCallback(this, back)
+        showPage.field.onStableColor = ::onLight
 
-        val sendHigherPower = findViewById<Button>(R.id.sendHigherPower)
-        sendHigherPower.setOnClickListener {
-            if (!irManager.hasIrEmitter()) {
-                Toast.makeText(this, "This device has no IR emitter", Toast.LENGTH_LONG).show()
-                return@setOnClickListener
-            }
-
-            val freqHz = 38_000
-
-            try {
-                // read assets/json/Coldplay - Higher Power.json
-                val songs = loadSongsFromAssets(this, "Coldplay - Higher Power.json")
-                if (songs.isEmpty()) {
-                    Toast.makeText(this, "Nessuna canzone trovata nel JSON", Toast.LENGTH_LONG).show()
-                    return@setOnClickListener
-                }
-                val song = songs[0]
-                // temp hard coded
-                val firstSequence = song.pixmob_ir[0]
-                val secondSequence = song.pixmob_ir[1]
-                val thirdSequence = song.pixmob_ir[2]
-                val startSequence = song.pixmob_ir[3]
-                irManager.transmit(freqHz, firstSequence.toIntArray(), log)
-                Thread.sleep(1000)
-                irManager.transmit(freqHz, secondSequence.toIntArray(), log)
-                Thread.sleep(1000)
-                irManager.transmit(freqHz, thirdSequence.toIntArray(), log)
-                Thread.sleep(1000)
-                irManager.transmit(freqHz, startSequence.toIntArray(), log)
-                Toast.makeText(this, "Playing ${song.title}", Toast.LENGTH_LONG).show()
-            } catch (e: Exception) {
-                Log.e("IRSender", "Errore nel parsing/lettura JSON", e)
-                Toast.makeText(this, e.localizedMessage ?: e.toString(), Toast.LENGTH_LONG).show()
-            }
-        }
-
-        val clearLogButton = findViewById<Button>(R.id.clearLogButton)
-        clearLogButton.setOnClickListener {
-            log.text = ""
-        }
-
-
+        controller.start()
+        applyRamp(ramp)
+        show(Page.SHOW)
+        onShowChanged()
     }
 
-    private fun openAppSettings() {
-        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-            data = "package:$packageName".toUri()
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        runCatching { startActivity(intent) }
+    override fun onResume() {
+        super.onResume()
+        controller.resume()
+        ui.post(tick)
     }
 
-    private fun loadSongsFromAssets(context: Context, fileName: String): List<Song> {
-        val jsonString = context.assets.open("json/$fileName")
-            .bufferedReader()
-            .use { it.readText() }
-
-        val gson = Gson()
-        val type = object : TypeToken<List<Song>>() {}.type
-        return gson.fromJson(jsonString, type)
+    override fun onPause() {
+        ui.removeCallbacks(tick)
+        super.onPause()
     }
 
-    private fun parseDecPattern(input: String): IntArray {
-        val tokens = input
-            .replace("\n", " ")
-            .replace(",", " ")
-            .trim()
-            .split(Regex("\\s+"))
-            .filter { it.isNotBlank() }
-        if (tokens.isEmpty()) throw IllegalArgumentException("No numbers provided")
-        if (tokens.size > 4096) throw IllegalArgumentException("Pattern too long")
-
-        val values = ArrayList<Int>(tokens.size + 1)
-        for (t in tokens) {
-            val n = try { t.toLong() } catch (_: NumberFormatException) { throw IllegalArgumentException("Invalid number: $t") }
-            if (n <= 0) throw IllegalArgumentException("Durations must be > 0: $t")
-            // Limitiamo a un range ragionevole per evitare overflow int e valori assurdi
-            val clamped = n.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            values.add(clamped)
-        }
-        if (values.size % 2 != 0) {
-            values.add(1) // aggiunge un breve spazio per chiudere il pattern
-        }
-        return values.toIntArray()
+    override fun onDestroy() {
+        rampAnimator?.cancel()
+        controller.destroy()
+        super.onDestroy()
     }
 
+    override fun onShowChanged() {
+        showPage.update()
+        songsPage.update()
+        manualPage.update()
+        settingsPage.update()
+        if (controller.keepsScreenOn) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    override fun onLog(message: String) = manualPage.log(message)
+
+    override fun onSent(commands: List<Command>) = showPage.field.receive(commands)
+
+    override fun onMessage(text: String) {
+        Snackbar.make(findViewById(R.id.coordinator), text, Snackbar.LENGTH_LONG).show()
+    }
+
+    /** Navigates as a tap on the bar would; Settings sits outside it. */
+    private fun open(target: Page) {
+        val item = when (target) {
+            Page.SHOW -> R.id.navShow
+            Page.SONGS -> R.id.navSongs
+            Page.MANUAL -> R.id.navManual
+            Page.SETTINGS -> null
+        }
+        // the bar's listener shows the page; selecting from inside it would call it again
+        if (item != null && nav.selectedItemId != item) nav.selectedItemId = item else show(target)
+    }
+
+    private fun show(target: Page) {
+        page = target
+        pages.forEach { (p, view) -> view.isVisible = p == target }
+        when (target) {
+            Page.SHOW -> showPage.update()
+            Page.SONGS -> songsPage.update()
+            Page.SETTINGS -> settingsPage.update()
+            else -> {}
+        }
+        updateStatusBar()
+        updateBack()
+    }
+
+    private fun openSettings() {
+        if (page != Page.SETTINGS) beforeSettings = page
+        show(Page.SETTINGS)
+    }
+
+    private fun updateBack() {
+        back.isEnabled = page != Page.SHOW
+    }
+
+    private fun updateStatusBar() {
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = page == Page.SHOW && ramp.lightField
+    }
+
+    /** The color the wristband falls back to sets every chrome tone, crossfading unless animations are off. */
+    private fun onLight(color: Rgb) {
+        val from = ramp
+        val to = Ramp.of(color)
+        rampAnimator?.cancel()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ValueAnimator.areAnimatorsEnabled()) {
+            applyRamp(to)
+            return
+        }
+        rampAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = RAMP_MS
+            addUpdateListener { applyRamp(Ramp.mix(from, to, it.animatedValue as Float)) }
+            start()
+        }
+    }
+
+    private fun applyRamp(r: Ramp) {
+        ramp = r
+        findViewById<View>(R.id.main).setBackgroundColor(r.ground)
+        showPage.apply(r)
+        songsPage.apply(r)
+        manualPage.apply(r)
+        settingsPage.apply(r)
+        nav.setBackgroundColor(r.nav)
+        val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+        val items = ColorStateList(states, intArrayOf(r.onPanel, r.onPanelMuted))
+        nav.itemIconTintList = items
+        nav.itemTextColor = items
+        nav.itemActiveIndicatorColor = ColorStateList.valueOf(r.navIndicator)
+        updateStatusBar()
+    }
+
+    private fun pickImport() {
+        importFile.launch(arrayOf("application/json", "text/*", "application/octet-stream"))
+    }
+
+    private fun importShow(uri: Uri) {
+        try {
+            val text = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: return
+            val shows = controller.library.import(text)
+            onMessage(getString(R.string.imported, shows.joinToString()))
+            onShowChanged()
+        } catch (e: Exception) {
+            onMessage(getString(R.string.import_failed, e.localizedMessage ?: e.toString()))
+        }
+    }
+
+    private fun pickShare() {
+        val entries = controller.library.entries
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.share_pick)
+            .setItems(entries.map { it.toString() }.toTypedArray()) { _, i ->
+                val entry = entries[i]
+                val send = Intent(Intent.ACTION_SEND)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, "$entry.json")
+                    .putExtra(Intent.EXTRA_TEXT, controller.library.json(entry))
+                startActivity(Intent.createChooser(send, entry.toString()))
+            }
+            .show()
+    }
+
+    private companion object {
+        const val TICK_MS = 250L
+        const val RAMP_MS = 250L
+    }
 }

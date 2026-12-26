@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Yellow",
+    "artist": "Coldplay",
+    "album": "Parachutes",
+    "year": 2000,
+    "duration": "4:27",
+    "bpm": 87,
+    "cues": [
+      { "at": "0:00.0", "type": "off" },
+      { "at": "0:01.0", "type": "effect", "effect": "glow", "color": "#CCAC00" },
+      { "at": "0:33.4", "type": "hold", "color": "#CCAC00", "fade": 2400 },
+      { "at": "0:47.0", "type": "flash", "color": "#FCFCFC", "sustain": 192, "release": 960 },
+      { "at": "1:03.6", "type": "flash", "color": "#FCFCFC", "sustain": 192, "release": 960 },
+      { "at": "1:09.2", "type": "effect", "effect": "glow", "color": "#FCD400" },
+      { "at": "1:20.4", "type": "hold", "color": "#FCD400", "fade": 960 },
+      { "at": "1:28.4", "type": "flash", "color": "#FCFCFC", "release": 960 },
+      { "at": "1:52.0", "type": "effect", "effect": "twinkle", "color": "#FCD400" },
+      { "at": "2:12.7", "type": "hold", "color": "#CCAC00", "fade": 960 },
+      { "at": "2:26.6", "type": "flash", "color": "#FCFCFC", "sustain": 192, "release": 960 },
+      { "at": "2:43.4", "type": "hold", "color": "#FCD400", "fade": 480 },
+      { "at": "2:51.2", "type": "flash", "color": "#FCFCFC", "release": 960 },
+      { "at": "3:16.0", "type": "effect", "effect": "twinkle", "color": "#FCD400" },
+      { "at": "3:35.1", "type": "hold", "color": "#CCAC00", "fade": 2400 },
+      { "at": "3:43.8", "type": "effect", "effect": "glow", "color": "#FCD400" },
+      { "at": "4:09.0", "type": "hold", "color": "#FCD400", "fade": 960 },
+      { "at": "4:21.3", "type": "off", "fade": 3840 }
+    ]
+  }
+]

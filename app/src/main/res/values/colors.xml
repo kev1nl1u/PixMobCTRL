@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Unlit wristband plastic: the shell before any light reaches it -->
+    <color name="shell">#FF121211</color>
+    <color name="shell_low">#FF171715</color>
+    <color name="shell_container">#FF1C1B19</color>
+    <color name="shell_high">#FF262522</color>
+    <color name="shell_highest">#FF302F2B</color>
+    <color name="ink">#FFECEAE3</color>
+    <color name="ink_muted">#FFB9B6AC</color>
+    <color name="outline">#FF706D64</color>
+    <color name="outline_soft">#FF3B3934</color>
+    <!-- LED white, the accent while nothing is lit -->
+    <color name="led">#FFF5F2E7</color>
+    <color name="on_led">#FF1C1B17</color>
+    <color name="led_container">#FF3B3934</color>
+    <color name="error">#FFFFB4A6</color>
+    <color name="on_error">#FF5F1608</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

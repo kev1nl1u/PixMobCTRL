@@ -1,5 +1,87 @@
 <resources>
-    <string name="app_name">IR Sender</string>
-    <string name="send_dec_hint">Enter DEC IR code (space- or comma-separated)</string>
-    <string name="send_button">Send</string>
+    <string name="app_name" translatable="false">IR Sender</string>
+
+    <string name="nav_show">Show</string>
+    <string name="nav_songs">Songs</string>
+    <string name="nav_manual">Manual</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="no_song">Nothing playing</string>
+    <string name="no_song_hint">Play a song in %1$s, or pick one in Songs.</string>
+    <string name="no_song_hint_free">Pick a song in Songs, then start it in your music app.</string>
+    <string name="pick_song">Pick a song</string>
+    <string name="no_show_for_song">No show for this song yet. Record one from Manual.</string>
+    <string name="waiting">Starting %1$s in %2$s…</string>
+    <string name="free_clock">Start the song now: the show runs from 0:00</string>
+
+    <string name="mode_simple">Simple</string>
+    <string name="mode_advanced">Advanced</string>
+    <string name="rec">Rec</string>
+    <string name="rec_stop">Stop rec</string>
+    <string name="rec_started">Recording from %1$s: your buttons replace the show from here</string>
+    <string name="nothing_recorded">Nothing recorded, show unchanged</string>
+    <string name="new_show">My show</string>
+    <string name="saved">Saved %1$s</string>
+
+    <string name="playing_now">Playing</string>
+    <string name="starting">Starting…</string>
+    <string name="your_version">Your version</string>
+    <string name="song_meta">%1$s, %2$s</string>
+
+    <string name="section_color">Color</string>
+    <string name="section_envelope">Envelope</string>
+    <string name="section_effects">Effects</string>
+    <string name="section_tools">Tools</string>
+    <string name="section_raw">Raw IR</string>
+    <string name="section_log">Log</string>
+    <string name="red" translatable="false">R</string>
+    <string name="green" translatable="false">G</string>
+    <string name="blue" translatable="false">B</string>
+    <string name="attack">Attack</string>
+    <string name="sustain">Sustain</string>
+    <string name="release">Release</string>
+    <string name="chance">Chance</string>
+    <string name="group">Group</string>
+    <string name="group_hint">0 = all</string>
+    <string name="flash" translatable="false">Flash</string>
+    <string name="hold" translatable="false">Hold</string>
+    <string name="off" translatable="false">Off</string>
+    <string name="tap">Tap</string>
+    <string name="bpm" translatable="false">%1$d BPM</string>
+    <string name="stop">Stop</string>
+    <string name="identify_firmware">Identify firmware</string>
+    <string name="find_group">Find group</string>
+    <string name="stop_all">Stop everything</string>
+    <string name="raw_hint">µs durations, spaces or commas</string>
+    <string name="send">Send</string>
+    <string name="decode">Decode</string>
+    <string name="clear_log">Clear</string>
+    <string name="emitter_ok">IR emitter ready, %1$s</string>
+    <string name="no_emitter">This phone has no IR emitter</string>
+    <string name="scan_firmware">Firmware 0x%1$02X? It lights up %2$s</string>
+    <string name="scan_group">Group %1$d: it flashes cyan if it belongs here</string>
+
+    <string name="section_music">Music app</string>
+    <string name="music_app_hint">App to follow</string>
+    <string name="music_app_none">None</string>
+    <string name="music_none">No music app: Play runs the show from 0:00</string>
+    <string name="music_connecting">%1$s: connecting…</string>
+    <string name="music_refused">%1$s refuses other apps: pick another one</string>
+    <string name="music_idle">%1$s: nothing playing</string>
+    <string name="music_playing">%1$s: %2$s</string>
+    <string name="section_shows">Shows</string>
+    <string name="import_show">Import a show</string>
+    <string name="share_show">Share a show</string>
+    <string name="share_pick">Which show?</string>
+    <string name="imported">Imported %1$s</string>
+    <string name="import_failed">Import failed: %1$s</string>
+    <string name="section_infrared">Infrared</string>
+    <string name="section_licenses">Licenses</string>
+    <string name="font_license">Archivo by Omnibus-Type, SIL Open Font License 1.1.</string>
+    <string name="ir_denied">IR transmit is blocked on this phone. Check the app permissions.</string>
 </resources>

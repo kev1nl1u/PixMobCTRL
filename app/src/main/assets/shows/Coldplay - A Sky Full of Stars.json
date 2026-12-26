@@ -1,0 +1,34 @@
+[
+  {
+    "title": "A Sky Full of Stars",
+    "artist": "Coldplay",
+    "album": "Ghost Stories",
+    "year": 2014,
+    "duration": "4:28",
+    "bpm": 125,
+    "cues": [
+      { "at": "0:00.0", "type": "off" },
+      { "at": "0:01.0", "type": "effect", "effect": "twinkle", "color": "#CCCCCC" },
+      { "at": "0:16.2", "type": "hold", "color": "#0000FC", "fade": 2400 },
+      { "at": "0:24.7", "type": "flash", "color": "#FCFCFC", "release": 960 },
+      { "at": "0:32.4", "type": "effect", "effect": "twinkle", "color": "#FCFCFC" },
+      { "at": "0:40.2", "type": "hold", "color": "#00A4CC", "fade": 2400 },
+      { "at": "0:47.8", "type": "effect", "effect": "twinkle", "color": "#00A4CC" },
+      { "at": "1:03.2", "type": "hold", "color": "#FCFCFC", "fade": 2400 },
+      { "at": "1:08.7", "type": "effect", "effect": "strobe", "color": "#FCFCFC" },
+      { "at": "1:15.0", "type": "effect", "effect": "confetti" },
+      { "at": "1:41.6", "type": "effect", "effect": "rainbow" },
+      { "at": "2:12.4", "type": "hold", "color": "#0000FC", "fade": 960 },
+      { "at": "2:20.0", "type": "effect", "effect": "twinkle", "color": "#FCFCFC" },
+      { "at": "2:27.8", "type": "hold", "color": "#FCFCFC", "fade": 2400 },
+      { "at": "2:33.6", "type": "flash", "color": "#00A4CC", "release": 960 },
+      { "at": "2:40.7", "type": "effect", "effect": "strobe", "color": "#FCFCFC" },
+      { "at": "2:48.0", "type": "effect", "effect": "confetti" },
+      { "at": "3:18.7", "type": "effect", "effect": "twinkle", "color": "#CCCCCC" },
+      { "at": "3:36.6", "type": "hold", "color": "#0000FC", "fade": 2400 },
+      { "at": "3:42.2", "type": "effect", "effect": "rainbow", "bpm": 60 },
+      { "at": "3:58.6", "type": "effect", "effect": "confetti" },
+      { "at": "4:20.0", "type": "off", "fade": 3840 }
+    ]
+  }
+]
