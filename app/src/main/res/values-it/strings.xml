@@ -13,7 +13,11 @@
     <string name="no_song_hint">Avvia una canzone su %1$s, o scegline una in Canzoni.</string>
     <string name="no_song_hint_free">Scegli una canzone in Canzoni, poi falla partire nella tua app musicale.</string>
     <string name="pick_song">Scegli una canzone</string>
-    <string name="no_show_for_song">Questa canzone non ha ancora uno show. Registralo da Manuale.</string>
+    <string name="no_show_for_song">Questa canzone non ha ancora uno show: scegline uno, o registralo da Manuale.</string>
+    <string name="pick_show">Scegli lo show</string>
+    <string name="pick_show_title">Show per %1$s</string>
+    <string name="linked">Ora è lo show di %1$s</string>
+    <string name="not_started">%2$s non ha avviato %1$s: falla partire da lì, lo show la segue</string>
     <string name="waiting">Avvio di %1$s su %2$s…</string>
     <string name="free_clock">Fai partire la canzone adesso: lo show parte da 0:00</string>
 

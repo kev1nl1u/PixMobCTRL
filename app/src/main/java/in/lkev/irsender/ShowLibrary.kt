@@ -74,6 +74,20 @@ class ShowLibrary(private val context: Context) {
         return shows.mapNotNull { s -> entries.firstOrNull { key(it.show.title, it.show.artist) == key(s.show.title, s.show.artist) } }
     }
 
+    /**
+     * Makes [entry] the show of [title] by [artist], as the music app names the song: a recorded or
+     * imported show moves there, a bundled one is copied.
+     */
+    fun link(entry: Entry, title: String, artist: String): Entry {
+        if (entry.saved) file(entry).delete()
+        write(LinkedHashMap(entry.map).apply {
+            put("title", title)
+            put("artist", artist)
+        })
+        load()
+        return entries.first { key(it.show.title, it.show.artist) == key(title, artist) }
+    }
+
     /** One cue per line, so the file reads well in an editor. */
     fun json(entry: Entry): String = entry.map.entries.joinToString(",\n", "[\n  {\n", "\n  }\n]\n") { (k, v) ->
         val value = if (k == "cues" && v is List<*>) {
@@ -93,8 +107,10 @@ class ShowLibrary(private val context: Context) {
     private fun write(map: Map<String, Any?>) {
         val entry = Entry(map, ShowSpec.fromMap(map))
         dir.mkdirs()
-        File(dir, entry.toString().replace(Regex("[\\\\/:*?\"<>|]"), "_") + ".json").writeText(json(entry))
+        file(entry).writeText(json(entry))
     }
+
+    private fun file(entry: Entry) = File(dir, entry.toString().replace(Regex("[\\\\/:*?\"<>|]"), "_") + ".json")
 
     private companion object {
         fun name(artist: String, title: String) = if (artist.isEmpty()) title else "$artist - $title"

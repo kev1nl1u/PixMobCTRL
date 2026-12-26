@@ -15,7 +15,11 @@
     <string name="no_song_hint">Play a song in %1$s, or pick one in Songs.</string>
     <string name="no_song_hint_free">Pick a song in Songs, then start it in your music app.</string>
     <string name="pick_song">Pick a song</string>
-    <string name="no_show_for_song">No show for this song yet. Record one from Manual.</string>
+    <string name="no_show_for_song">No show for this song yet: pick one, or record one from Manual.</string>
+    <string name="pick_show">Pick its show</string>
+    <string name="pick_show_title">Show for %1$s</string>
+    <string name="linked">Now the show of %1$s</string>
+    <string name="not_started">%2$s did not start %1$s: start it there and the show follows</string>
     <string name="waiting">Starting %1$s in %2$s…</string>
     <string name="free_clock">Start the song now: the show runs from 0:00</string>
 

@@ -1,6 +1,8 @@
 package `in`.lkev.irsender
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
@@ -46,6 +48,7 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
     })
 
     private val prefs = activity.getPreferences(Context.MODE_PRIVATE)
+    private val handler = Handler(Looper.getMainLooper())
     private var track: Pair<String?, String?>? = null
 
     /** The show playing and the clock it follows. */
@@ -100,6 +103,7 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
     fun resume() = music.reconnect()
 
     fun destroy() {
+        handler.removeCallbacksAndMessages(null)
         finishRecording(restart = false)
         music.disconnect()
         sender.shutdown()
@@ -116,17 +120,45 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
         if (music.connected) {
             if (sameShow(library.find(music.title, music.artist), entry)) {
                 waiting = null
-                if (!sameShow(running?.entry, entry)) startShow(entry, MusicClock(music))
+                if (running?.entry !== entry) startShow(entry, MusicClock(music))
                 music.play()
             } else {
                 waiting = entry
                 music.playSong(entry.show.title, entry.show.artist)
+                handler.postDelayed({
+                    if (!sameShow(waiting, entry)) return@postDelayed
+                    waiting = null
+                    ui.onMessage(activity.getString(R.string.not_started, entry.show.title, music.app?.label.orEmpty()))
+                    ui.onShowChanged()
+                }, START_TIMEOUT_MS)
             }
         } else {
             waiting = null
             ui.onMessage(activity.getString(R.string.free_clock))
             startShow(entry, FreeClock())
         }
+        ui.onShowChanged()
+    }
+
+    /** After an import: the show running takes its new version from where it is, the song playing finds its show. */
+    fun libraryChanged() {
+        val r = running
+        val fresh = r?.entry?.let { old -> library.entries.firstOrNull { sameShow(it, old) } }
+        if (r != null && fresh != null && fresh !== r.entry) startShow(fresh, r.clock) else followSong()
+        ui.onShowChanged()
+    }
+
+    /** Makes [entry] the show of the song playing, which runs it from where it is. */
+    fun link(entry: ShowLibrary.Entry) {
+        val title = music.title ?: return
+        val linked = try {
+            library.link(entry, title, music.artist.orEmpty())
+        } catch (e: Exception) {
+            ui.onMessage(e.localizedMessage ?: e.toString())
+            return
+        }
+        startShow(linked, MusicClock(music))
+        ui.onMessage(activity.getString(R.string.linked, linked.toString()))
         ui.onShowChanged()
     }
 
@@ -224,6 +256,8 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
         val changed = now != track
         if (changed) {
             track = now
+            // whatever song starts ends the wait
+            waiting = null
             finishRecording(restart = false)
         }
         // a song resuming takes over from the buttons played while it was paused
@@ -235,9 +269,9 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
     private fun followSong() {
         if (!music.connected || music.title == null) return
         val match = library.find(music.title, music.artist)
-        if (match != null && sameShow(match, waiting)) waiting = null
         val r = running
-        if (r == null || r.clock !is MusicClock || !sameShow(r.entry, match)) startShow(match, MusicClock(music))
+        // a reloaded library has new entries: the new version of a show takes over
+        if (r == null || r.clock !is MusicClock || r.entry !== match) startShow(match, MusicClock(music))
     }
 
     private fun startShow(entry: ShowLibrary.Entry?, clock: SongClock) {
@@ -309,6 +343,9 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
 
     companion object {
         const val PREF_MUSIC_APP = "music_app"
+
+        /** Time the music app gets to start a song asked from Songs. */
+        const val START_TIMEOUT_MS = 12_000L
 
         val PRESETS = listOf("#FC0000", "#FC6000", "#FCC000", "#00FC00", "#00FCFC", "#0000FC", "#8000FC", "#FC40A0", "#CCCCCC")
 

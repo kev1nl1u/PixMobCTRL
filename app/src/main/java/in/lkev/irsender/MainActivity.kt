@@ -62,7 +62,7 @@ class MainActivity : AppCompatActivity(), ShowController.Ui {
 
         controller = ShowController(this, this)
         val openSettings = { openSettings() }
-        showPage = ShowPage(findViewById(R.id.pageShow), controller, { open(Page.SONGS) }, openSettings)
+        showPage = ShowPage(findViewById(R.id.pageShow), controller, { open(Page.SONGS) }, ::pickShow, openSettings)
         songsPage = SongsPage(findViewById(R.id.pageSongs), controller, openSettings) { open(Page.SHOW) }
         manualPage = ManualPage(findViewById(R.id.pageManual), controller, openSettings, ::onMessage)
         settingsPage = SettingsPage(findViewById(R.id.pageSettings), controller, { open(beforeSettings) }, ::pickImport, ::pickShare)
@@ -214,11 +214,28 @@ class MainActivity : AppCompatActivity(), ShowController.Ui {
         try {
             val text = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: return
             val shows = controller.library.import(text)
-            onMessage(getString(R.string.imported, shows.joinToString()))
-            onShowChanged()
+            controller.libraryChanged()
+            val bar = Snackbar.make(findViewById(R.id.coordinator), getString(R.string.imported, shows.joinToString()), Snackbar.LENGTH_LONG)
+            shows.singleOrNull()?.let { entry ->
+                bar.setAction(R.string.play) {
+                    controller.play(entry)
+                    open(Page.SHOW)
+                }
+            }
+            bar.show()
         } catch (e: Exception) {
             onMessage(getString(R.string.import_failed, e.localizedMessage ?: e.toString()))
         }
+    }
+
+    /** The song playing has no show: one from the list becomes its show. */
+    private fun pickShow() {
+        val title = controller.music.title ?: return
+        val entries = controller.library.entries
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.pick_show_title, title))
+            .setItems(entries.map { it.toString() }.toTypedArray()) { _, i -> controller.link(entries[i]) }
+            .show()
     }
 
     private fun pickShare() {

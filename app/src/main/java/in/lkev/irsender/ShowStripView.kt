@@ -116,7 +116,7 @@ class ShowStripView @JvmOverloads constructor(context: Context, attrs: Attribute
 
     private fun stripeColor(cue: EffectCue, i: Int): Rgb = when (cue.effect) {
         Effect.RAINBOW -> hue(i * 30)
-        Effect.CONFETTI -> hue(i * 7 % 12 * 30)
+        Effect.CONFETTI -> if (cue.colors.isEmpty()) hue(i * 7 % 12 * 30) else cue.colors[i % cue.colors.size]
         Effect.POLICE -> if (i % 2 == 0) Rgb(252, 0, 0) else Rgb(0, 0, 252)
         Effect.FIRE -> Rgb(252, i * 37 % 32 * 4, 0)
         else -> cue.color

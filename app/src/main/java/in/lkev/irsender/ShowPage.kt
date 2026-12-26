@@ -11,7 +11,13 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.slider.Slider
 
 /** The song playing: the lit field, its show strip and the track controls. */
-class ShowPage(root: View, private val controller: ShowController, onPickSong: () -> Unit, onSettings: () -> Unit) {
+class ShowPage(
+    root: View,
+    private val controller: ShowController,
+    onPickSong: () -> Unit,
+    onPickShow: () -> Unit,
+    onSettings: () -> Unit,
+) {
     val field: LightFieldView = root.findViewById(R.id.field)
     val toolbar: MaterialToolbar = root.findViewById(R.id.showToolbar)
     private val context = root.context
@@ -34,7 +40,8 @@ class ShowPage(root: View, private val controller: ShowController, onPickSong: (
             onSettings()
             true
         }
-        pickSong.setOnClickListener { onPickSong() }
+        // with a song playing that has no show, the button gives it one
+        pickSong.setOnClickListener { if (needsShow()) onPickShow() else onPickSong() }
         play.setOnClickListener { controller.togglePlay() }
         prev.setOnClickListener { controller.previous() }
         next.setOnClickListener { controller.next() }
@@ -62,8 +69,9 @@ class ShowPage(root: View, private val controller: ShowController, onPickSong: (
             controller.music.app != null -> context.getString(R.string.no_song_hint, controller.music.app?.label)
             else -> context.getString(R.string.no_song_hint_free)
         }
-        pickSong.isVisible = !has && waiting == null
         val entry = controller.current
+        pickSong.isVisible = (!has && waiting == null) || needsShow()
+        pickSong.setText(if (needsShow()) R.string.pick_show else R.string.pick_song)
         strip.show = entry?.show
         stripNote.isVisible = has && entry == null
         stripNote.setText(R.string.no_show_for_song)
@@ -74,6 +82,8 @@ class ShowPage(root: View, private val controller: ShowController, onPickSong: (
         play.contentDescription = context.getString(if (playing) R.string.pause else R.string.play)
         tick()
     }
+
+    private fun needsShow() = controller.music.title != null && controller.current == null && controller.waiting == null
 
     /** Position, several times a second. */
     fun tick() {
