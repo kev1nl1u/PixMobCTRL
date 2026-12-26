@@ -58,6 +58,28 @@ class ShowTest {
     }
 
     @Test
+    fun holdRefreshWaitsForTheFlash() {
+        val flash = SingleColorExt(white, Time.T0, Time.T96, Time.T480)
+        val p = player(HoldCue(0, red), FlashCue(1400, flash))
+        p.at(0)
+        assertEquals(listOf(Programs.background(red), flash, flash), p.at(1400))
+        // the refresh due at 1500 would cut the flash
+        assertEquals(emptyList<Command>(), p.at(1500))
+        assertEquals(emptyList<Command>(), p.at(1975))
+        assertEquals(listOf(Programs.hold(red)), p.at(1976))
+    }
+
+    @Test
+    fun confettiFlashesItsColorsInTurn() {
+        val yellow = Rgb.hex("#CCAC00")
+        val magenta = Rgb.hex("#CC0078")
+        val p = player(EffectCue(1000, Effect.CONFETTI, white, bpm = 120, colors = listOf(yellow, magenta, white)))
+        // two steps a beat at 120 BPM
+        val colors = listOf(1000L, 1250L, 1500L, 1750L).map { (p.at(it).last() as SingleColorExt).color }
+        assertEquals(listOf(yellow, magenta, white, yellow), colors)
+    }
+
+    @Test
     fun flashWithNothingRunningEndsDark() {
         val flash = SingleColorExt(white, Time.T0, Time.T96, Time.T480, group = 8)
         val p = player()
@@ -123,12 +145,13 @@ class ShowTest {
             HoldCue(0, Rgb.BLACK),
             HoldCue(1000, Rgb.BLACK, 3840, group = 8),
             EffectCue(2500, Effect.CONFETTI, white, 125),
+            EffectCue(2600, Effect.CONFETTI, white, 125, colors = listOf(Rgb.hex("#CCAC00"), Rgb.hex("#CC0078"))),
             FlashCue(3000, SingleColorExt(white, Time.T0, Time.T192, Time.T960, Chance.P50, 3)),
             FlashCue(3500, SingleColorExt(red, Time.T0, Time.T96, Time.T480)),
             SendCue(4000, mapOf("type" to "setColor", "color" to "#FC0000", "profile" to 2, "skipDisplay" to true)),
         )
         for (cue in cues) assertEquals(cue, ShowSpec.cue(ShowSpec.toMap(cue)))
-        assertEquals(mapOf("at" to "0:03.50", "type" to "flash", "color" to "#FC0000"), ShowSpec.toMap(cues[5]))
+        assertEquals(mapOf("at" to "0:03.50", "type" to "flash", "color" to "#FC0000"), ShowSpec.toMap(cues[6]))
         assertEquals("1:28.37 hold color=#CCAC00 fade=960", cues[0].toString())
     }
 

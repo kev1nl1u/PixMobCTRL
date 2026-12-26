@@ -43,13 +43,14 @@ sealed class Cue {
 /** Keeps [color] on, fading in over [fadeMs], until the next hold or effect. Black is off. */
 data class HoldCue(override val atMs: Long, val color: Rgb, val fadeMs: Int = 0, val group: Int = 0) : Cue()
 
-/** Streams [effect] at [bpm], steps counted from [atMs], until the next hold or effect. */
+/** Streams [effect] at [bpm], steps counted from [atMs], until the next hold or effect. Confetti flashes [colors] in turn. */
 data class EffectCue(
     override val atMs: Long,
     val effect: Effect,
     val color: Rgb,
     val bpm: Int,
     val group: Int = 0,
+    val colors: List<Rgb> = emptyList(),
 ) : Cue() {
     init {
         require(bpm in 20..400) { "BPM must be 20..400: $bpm" }
@@ -140,9 +141,10 @@ class ShowPlayer(
                 when (val b = base) {
                     // nothing running: make sure the flash ends dark
                     null -> out += Programs.off(cue.flash.group)
+                    // the hold comes back as the flash ends, not before: a refresh would cut it
                     is HoldCue -> {
                         out += Programs.background(b.color, b.group)
-                        refreshAt = minOf(refreshAt, nowMs + cue.flash.run { attack.ms + sustain.ms + release.ms })
+                        refreshAt = nowMs + cue.flash.run { attack.ms + sustain.ms + release.ms }
                     }
                     else -> {}
                 }
@@ -150,7 +152,7 @@ class ShowPlayer(
             }
             is SendCue -> {
                 out.twice(cue.command)
-                if (base is HoldCue) refreshAt = minOf(refreshAt, nowMs + COMMAND_MS)
+                if (base is HoldCue) refreshAt = nowMs + COMMAND_MS
             }
         }
     }
@@ -175,7 +177,7 @@ class ShowPlayer(
     private fun step(cue: EffectCue, ms: Long, out: MutableList<Command>) {
         val period = cue.effect.stepMs(cue.bpm)
         val n = ((ms - cue.atMs) / period).coerceAtLeast(0)
-        out += cue.effect.frame(n.toInt(), period, cue.color, cue.group, random)
+        out += cue.effect.frame(n.toInt(), period, cue.color, cue.group, random, cue.colors)
         nextStepMs = cue.atMs + (n + 1) * period
     }
 

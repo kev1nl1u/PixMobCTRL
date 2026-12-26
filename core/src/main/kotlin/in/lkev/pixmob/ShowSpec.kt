@@ -7,8 +7,8 @@ import kotlin.math.roundToLong
  * Shows from JSON-like maps:
  * `{"title": "Yellow", "artist": "Coldplay", "bpm": 87, "cues": [{"at": "0:33.4", "type": "hold", "color": "#CCAC00", "fade": 2400}]}`.
  * Cue types: `hold`, `off`, `effect`, `flash`, or any [CommandSpec] type, sent once. `at` is
- * `m:ss.s` or seconds, fades and envelopes in ms. An optional `program` goes out when the show starts,
- * an optional `duration` is the song's length.
+ * `m:ss.s` or seconds, fades and envelopes in ms; confetti flashes the effect's `colors` in turn. An
+ * optional `program` goes out when the show starts, an optional `duration` is the song's length.
  */
 object ShowSpec {
     private val WHITE = Rgb(252, 252, 252)
@@ -35,7 +35,7 @@ object ShowSpec {
         return when (val type = m["type"]) {
             "hold" -> HoldCue(at, color(), int("fade", 0), group)
             "off" -> HoldCue(at, Rgb.BLACK, int("fade", 0), group)
-            "effect" -> EffectCue(at, effect(m["effect"]), color(WHITE), int("bpm", bpm), group)
+            "effect" -> EffectCue(at, effect(m["effect"]), color(WHITE), int("bpm", bpm), group, colors(m["colors"]))
             "flash" -> FlashCue(
                 at,
                 SingleColorExt(
@@ -68,6 +68,7 @@ object ShowSpec {
                 put("color", cue.color.toString())
                 put("bpm", cue.bpm)
                 if (cue.group != 0) put("group", cue.group)
+                if (cue.colors.isNotEmpty()) put("colors", cue.colors.map { it.toString() })
             }
             is FlashCue -> with(cue.flash) {
                 put("type", "flash")
@@ -100,6 +101,8 @@ object ShowSpec {
         return Effect.entries.firstOrNull { it.name.equals(s, ignoreCase = true) }
             ?: throw IllegalArgumentException("Unknown effect: $s, one of ${Effect.entries.joinToString { it.name.lowercase() }}")
     }
+
+    private fun colors(value: Any?) = (value as List<*>? ?: emptyList<Any>()).map { Rgb.hex(it as String) }
 
     @Suppress("UNCHECKED_CAST")
     private fun maps(value: Any?) = (value as List<*>? ?: emptyList<Any>()).map { it as Map<String, Any?> }
