@@ -1,6 +1,6 @@
 import { type DragEvent, type MouseEvent, type PointerEvent, type WheelEvent, useEffect, useRef } from 'react'
 import { addClip, insertMacro, loadFile, nowMs, seek } from './actions'
-import { type Clip, EFFECT_LABELS, type Project, end, formatClock, formatSeconds, laneOf, place } from './model'
+import { type Clip, EFFECT_LABELS, type Project, confettiColors, end, fadeOutOf, formatClock, formatSeconds, laneOf, place } from './model'
 import { hue, rgb } from './preview'
 import { commitFrom, getState, setState, subscribe } from './store'
 
@@ -68,7 +68,10 @@ function stripe(c: Clip, i: number): string {
   const css = ([r, g, b]: number[]) => `rgb(${r},${g},${b})`
   switch (c.effect) {
     case 'rainbow': return css(hue(i * 30))
-    case 'confetti': return css(hue(((i * 7) % 12) * 30))
+    case 'confetti': {
+      const list = confettiColors(c)
+      return list.length ? list[i % list.length] : css(hue(((i * 7) % 12) * 30))
+    }
     case 'police': return i % 2 ? '#0000fc' : '#fc0000'
     case 'fire': return css([252, ((i * 37) % 32) * 4, 0])
     default: return c.color
@@ -523,6 +526,15 @@ function paint(el: HTMLCanvasElement) {
         g.addColorStop(1, 'rgba(23,23,21,0)')
         ctx.fillStyle = g
         ctx.fillRect(cx, lt, fw, lh)
+      }
+      const out = fadeOutOf(c)
+      if (out > 0) {
+        const fw = (out * s.zoom) / 1000
+        const g = ctx.createLinearGradient(cx + cw - fw, 0, cx + cw, 0)
+        g.addColorStop(0, 'rgba(23,23,21,0)')
+        g.addColorStop(1, 'rgba(23,23,21,0.95)')
+        ctx.fillStyle = g
+        ctx.fillRect(cx + cw - fw, lt, fw, lh)
       }
     } else {
       ctx.fillStyle = '#262522'

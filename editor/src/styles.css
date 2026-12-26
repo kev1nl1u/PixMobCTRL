@@ -634,6 +634,7 @@ select {
 
 .field {
   display: grid;
+  align-content: start;
   gap: 4px;
 }
 
@@ -678,6 +679,82 @@ select {
   height: 50px;
   opacity: 0;
   cursor: pointer;
+}
+
+/* confetti's colors: a row of chips in flashing order, presets to add below */
+.fields .wide {
+  grid-column: span 2;
+}
+
+.color-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+}
+
+.color-chip {
+  position: relative;
+  flex: none;
+}
+
+.color-chip .color-dot {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.chip-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--outline-soft);
+  background: var(--shell-highest);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms var(--ease);
+}
+
+.color-chip:hover .chip-remove,
+.color-chip:focus-within .chip-remove {
+  opacity: 1;
+}
+
+.chip-add {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px dashed var(--outline);
+  background: none;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.chip-add:hover,
+.chip-add[aria-expanded='true'] {
+  border-style: solid;
+  color: var(--ink);
+}
+
+.color-list-note {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.color-add {
+  flex-wrap: wrap;
+  padding-top: 6px;
 }
 
 /* empty state */
@@ -1066,6 +1143,10 @@ kbd.key {
 
   .fields .rs3 {
     grid-column-start: 1;
+  }
+
+  .fields .wide {
+    grid-column: 1 / -1;
   }
 }
 

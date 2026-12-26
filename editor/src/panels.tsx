@@ -18,7 +18,25 @@ import {
   updateClips,
 } from './actions'
 import { Icon } from './Icon'
-import { CHANCES, type Clip, type ClipKind, EFFECT_LABELS, EFFECTS, type EffectName, PRESETS, TIMES, formatClock, formatSeconds, formatTime, laneOf, parseAt, snapColor } from './model'
+import {
+  CHANCES,
+  type Clip,
+  type ClipKind,
+  EFFECT_LABELS,
+  EFFECTS,
+  type EffectName,
+  MAX_COLORS,
+  PRESETS,
+  TIMES,
+  confettiColors,
+  fadeOutOf,
+  formatClock,
+  formatSeconds,
+  formatTime,
+  laneOf,
+  parseAt,
+  snapColor,
+} from './model'
 import { type RGB, colorAt, hue } from './preview'
 import { getState, setState, subscribe, useStore } from './store'
 
@@ -282,6 +300,8 @@ export function Inspector() {
   const kinds = new Set(chosen.map((c) => c.kind))
   const one = kinds.size === 1 ? first.kind : null
   const allLights = chosen.every((c) => laneOf(c) === 'lights')
+  const outs = chosen.map(fadeOutOf)
+  const confetti = one === 'effect' && chosen.every((c) => c.effect === 'confetti')
 
   return (
     <section className="float inspector" aria-label="Proprietà della selezione">
@@ -296,15 +316,19 @@ export function Inspector() {
         </button>
       </div>
       <div className="fields">
-        <div className="field">
-          <span className="label">Colore</span>
-          <div className="color-field">
-            <span className="color-dot" style={{ background: same('color') ? first.color : 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)' }}>
-              <input type="color" value={first.color.toLowerCase()} onChange={(e) => updateClips(ids, { color: e.target.value })} aria-label="Colore" />
-            </span>
-            <span className="num">{same('color') ? first.color : 'Vari'}</span>
+        {confetti ? (
+          <ColorsField clips={chosen} />
+        ) : (
+          <div className="field">
+            <span className="label">Colore</span>
+            <div className="color-field">
+              <span className="color-dot" style={{ background: same('color') ? first.color : 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)' }}>
+                <input type="color" value={first.color.toLowerCase()} onChange={(e) => updateClips(ids, { color: e.target.value })} aria-label="Colore" />
+              </span>
+              <span className="num">{same('color') ? first.color : 'Vari'}</span>
+            </div>
           </div>
-        </div>
+        )}
         {allLights && (
           <div className="field">
             <label htmlFor="kind">Tipo</label>
@@ -315,7 +339,17 @@ export function Inspector() {
             </select>
           </div>
         )}
-        {one === 'hold' && <TimesField label="Dissolvenza in entrata" value={same('fade') ? first.fade : -1} onChange={(v) => updateClips(ids, { fade: v })} />}
+        {one === 'hold' && (
+          <>
+            <TimesField label="Dissolvenza in entrata" className="rs3" value={same('fade') ? first.fade : -1} onChange={(v) => updateClips(ids, { fade: v })} />
+            <TimesField
+              label="Dissolvenza in uscita"
+              value={outs.every((v) => v === outs[0]) ? outs[0] : -1}
+              max={Math.min(...chosen.map((c) => c.duration))}
+              onChange={(v) => updateClips(ids, { fadeOut: v })}
+            />
+          </>
+        )}
         {one === 'effect' && (
           <div className="field">
             <label htmlFor="fx">Effetto</label>
@@ -346,7 +380,7 @@ export function Inspector() {
         )}
         {one !== 'flash' && chosen.length === 1 && (
           <>
-            <TimeField label="Inizio" className="rs3 rs4" value={first.start} onChange={(v) => updateClips(ids, { start: Math.max(0, v) })} />
+            <TimeField label="Inizio" className={confetti ? undefined : 'rs3 rs4'} value={first.start} onChange={(v) => updateClips(ids, { start: Math.max(0, v) })} />
             <TimeField label="Durata" value={first.duration} seconds onChange={(v) => updateClips(ids, { duration: Math.max(50, v) })} />
           </>
         )}
@@ -357,11 +391,65 @@ export function Inspector() {
   )
 }
 
+/** Confetti's colors, flashed in turn: click one to change it. */
+function ColorsField({ clips }: { clips: Clip[] }) {
+  const [adding, setAdding] = useState(false)
+  const lists = clips.map(confettiColors)
+  const list = lists[0]
+  const mixed = lists.some((l) => l.join() !== list.join())
+  const set = (colors: string[]) => updateClips(clips.map((c) => c.id), { colors })
+  const open = adding && list.length < MAX_COLORS
+  return (
+    <div
+      className="field wide"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          e.stopPropagation()
+          setAdding(false)
+        }
+      }}
+    >
+      <span className="label">Colori a turno{mixed ? ', diversi tra le selezionate' : ''}</span>
+      <div className="color-list">
+        {list.map((c, i) => (
+          <span key={i} className="color-chip">
+            <span className="color-dot" style={{ background: c }}>
+              <input
+                type="color"
+                value={c.toLowerCase()}
+                onChange={(e) => set(list.map((x, j) => (j === i ? snapColor(e.target.value) : x)))}
+                aria-label={`Colore ${i + 1}, ${c}: cambialo`}
+              />
+            </span>
+            <button className="chip-remove" onClick={() => set(list.filter((_, j) => j !== i))} aria-label={`Togli il colore ${i + 1}, ${c}`} title="Togli">
+              <Icon name="close" size={12} />
+            </button>
+          </span>
+        ))}
+        {list.length < MAX_COLORS && (
+          <button className="chip-add" onClick={() => setAdding(!open)} aria-expanded={open} aria-label="Aggiungi un colore" title="Aggiungi un colore">
+            <Icon name="add" size={16} />
+          </button>
+        )}
+        {!list.length && <span className="color-list-note">Nessuno: colori a caso</span>}
+      </div>
+      {open && (
+        <div className="swatches color-add" role="group" aria-label="Colori da aggiungere">
+          {PRESETS.map((c) => (
+            <button key={c} className="swatch" style={{ background: c }} aria-label={`Aggiungi ${c}`} title={c} onClick={() => set([...list, c])} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 type FieldProps<T> = { label: string; value: T; className?: string; onChange: (v: T) => void }
 
 const fieldClass = (extra?: string) => (extra ? `field ${extra}` : 'field')
 
-function TimesField({ label, value, className, onChange }: FieldProps<number>) {
+/** [max]: longer times are greyed out. */
+function TimesField({ label, value, max = Infinity, className, onChange }: FieldProps<number> & { max?: number }) {
   const id = `f-${label}`
   return (
     <div className={fieldClass(className)}>
@@ -369,7 +457,7 @@ function TimesField({ label, value, className, onChange }: FieldProps<number>) {
       <select id={id} value={value} onChange={(e) => onChange(Number(e.target.value))}>
         {value === -1 && <option value={-1}>Vari</option>}
         {TIMES.map((t) => (
-          <option key={t} value={t}>{t} ms</option>
+          <option key={t} value={t} disabled={t > max}>{t} ms</option>
         ))}
       </select>
     </div>

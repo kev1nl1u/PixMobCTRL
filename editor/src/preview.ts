@@ -1,5 +1,5 @@
 // What the wristband shows at a moment of the show, following the app's effects and envelopes.
-import { type Clip, type EffectName, MIN_STEP_MS, STEPS_PER_BEAT, end, flashLength, laneOf, nearestTime } from './model'
+import { type Clip, type EffectName, MIN_STEP_MS, STEPS_PER_BEAT, confettiColors, end, fadeOutOf, flashLength, laneOf, nearestTime } from './model'
 
 export type RGB = [number, number, number]
 
@@ -75,8 +75,11 @@ function effectColor(c: Clip, t: number): RGB {
       const flame: RGB = [252, Math.floor(chance(c.id, step) * 32) * 4, 0]
       return mix(BLACK, flame, envelope(phase, 96, nearestTime(period / 2), 96))
     }
-    case 'confetti':
-      return mix(BLACK, hue(Math.floor(chance(c.id, step) * 12) * 30), envelope(phase, 0, nearestTime(period / 3), 96))
+    case 'confetti': {
+      const list = confettiColors(c)
+      const flash = list.length ? rgb(list[step % list.length]) : hue(Math.floor(chance(c.id, step) * 12) * 30)
+      return mix(BLACK, flash, envelope(phase, 0, nearestTime(period / 3), 96))
+    }
     case 'twinkle':
     case 'glow': {
       // each step lights a wristband by chance; an envelope can outlast several steps
@@ -94,7 +97,11 @@ function effectColor(c: Clip, t: number): RGB {
 function lightColor(c: Clip, t: number, before: RGB): RGB {
   if (c.kind === 'effect') return effectColor(c, t)
   const own = rgb(c.color)
-  return c.fade > 0 && t - c.start < c.fade ? mix(before, own, (t - c.start) / c.fade) : own
+  const shown = (u: number) => (c.fade > 0 && u - c.start < c.fade ? mix(before, own, (u - c.start) / c.fade) : own)
+  // the fade-out starts from whatever the hold shows by then, a fade-in included
+  const out = fadeOutOf(c)
+  const from = end(c) - out
+  return out > 0 && t >= from ? mix(shown(from), BLACK, (t - from) / out) : shown(t)
 }
 
 /** The color at [t] ms for [clips], ordered by start. */

@@ -42,8 +42,12 @@ export interface Clip {
   color: string
   /** hold: fade-in, one of TIMES */
   fade: number
+  /** hold: fade-out over its last ms, one of TIMES */
+  fadeOut: number
   effect: EffectName
   bpm: number
+  /** effect: confetti's colors, flashed in turn; none = random hues */
+  colors: string[]
   attack: number
   sustain: number
   release: number
@@ -94,6 +98,18 @@ export const newId = () =>
 export const nearestTime = (ms: number) => TIMES.reduce((a, b) => (Math.abs(b - ms) < Math.abs(a - ms) ? b : a))
 export const nearestChance = (p: number) => CHANCES.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a))
 
+/** The longest of TIMES that fits in [ms]. */
+export const floorTime = (ms: number) => TIMES.reduce<number>((a, b) => (b <= ms ? b : a), 0)
+
+/** Most colors one confetti takes in turn. */
+export const MAX_COLORS = 12
+
+/** The colors a confetti flashes in turn, none for random hues; work saved before them has none. */
+export const confettiColors = (c: Clip): string[] => (c.kind === 'effect' && c.effect === 'confetti' ? c.colors ?? [] : [])
+
+/** A hold's fade-out, no longer than the hold; work saved before fade-outs has none. */
+export const fadeOutOf = (c: Clip) => Math.min(c.fadeOut ?? 0, floorTime(c.duration))
+
 /** The wristband keeps 6 bits per channel. */
 export function snapColor(hex: string): string {
   const v = parseInt(hex.replace('#', ''), 16)
@@ -111,8 +127,10 @@ export function makeClip(kind: ClipKind, start: number, color: string, opts: Par
     duration: 2000,
     color: snapColor(color),
     fade: 0,
+    fadeOut: 0,
     effect: 'rainbow',
     bpm: 120,
+    colors: [],
     attack: 0,
     sustain: 96,
     release: 480,
@@ -140,7 +158,7 @@ export function place(clips: Clip[], added: Clip[]): Clip[] {
         next.push(c)
         continue
       }
-      if (c.start < n.start) next.push({ ...c, duration: n.start - c.start })
+      if (c.start < n.start) next.push({ ...c, duration: n.start - c.start, fadeOut: 0 })
       if (end(c) > end(n)) next.push({ ...c, id: newId(), start: end(n), duration: end(c) - end(n), fade: 0 })
     }
     lights = next
@@ -157,7 +175,7 @@ export function cut(clips: Clip[], start: number, stop: number): Clip[] {
       if (c.kind === 'flash') return { ...c, id: newId(), start: c.start - start }
       const s = Math.max(c.start, start)
       const e = Math.min(end(c), stop)
-      return { ...c, id: newId(), start: s - start, duration: e - s, fade: s === c.start ? c.fade : 0 }
+      return { ...c, id: newId(), start: s - start, duration: e - s, fade: s === c.start ? c.fade : 0, fadeOut: e === end(c) ? c.fadeOut : 0 }
     })
     .filter((c) => c.kind === 'flash' ? c.start >= 0 && c.start < stop - start : c.duration > 0)
 }
@@ -200,14 +218,18 @@ export function toShow(p: Project): Cue[] {
   const group = (c: Clip) => (c.group ? { group: c.group } : {})
   lights.forEach((c, i) => {
     const color = snapColor(c.color)
+    const colors = confettiColors(c).map(snapColor)
     const cue: Cue =
       c.kind === 'hold'
         ? { type: 'hold', color, ...(c.fade ? { fade: c.fade } : {}) }
-        : { type: 'effect', effect: c.effect, color, bpm: c.bpm }
+        : { type: 'effect', effect: c.effect, color, bpm: c.bpm, ...(colors.length ? { colors } : {}) }
     cues.push({ at: c.start, order: 1, cue: { at: formatAt(c.start), ...cue, ...group(c) } })
+    const out = c.kind === 'hold' ? fadeOutOf(c) : 0
     const next = lights[i + 1]
+    // a fade-out is an off fading from the hold, timed to end dark with the hold
+    if (out) cues.push({ at: end(c) - out, order: 1.5, cue: { at: formatAt(end(c) - out), type: 'off', fade: out, ...group(c) } })
     // a light ends dark, unless the next one starts right where it ends
-    if (!next || next.start > end(c) + 20) cues.push({ at: end(c), order: 0, cue: { at: formatAt(end(c)), type: 'off', ...group(c) } })
+    else if (!next || next.start > end(c) + 20) cues.push({ at: end(c), order: 0, cue: { at: formatAt(end(c)), type: 'off', ...group(c) } })
   })
   for (const c of p.clips.filter((x) => x.kind === 'flash')) {
     cues.push({
@@ -254,17 +276,27 @@ export function fromShow(text: string): Imported {
   let skipped = 0
   bases.forEach((c, i) => {
     if (c.type === 'off') return
-    const stop = bases[i + 1]?.ms ?? last
+    const next = bases[i + 1]
+    let stop = next?.ms ?? last
+    let fadeOut = 0
+    // an off fading after a hold is that hold's fade-out, as far as the next light lets it run
+    if (c.type === 'hold' && next?.type === 'off' && Number(next.fade) > 0) {
+      fadeOut = floorTime(Math.min(nearestTime(Number(next.fade)), (bases[i + 2]?.ms ?? Infinity) - next.ms))
+      stop = next.ms + fadeOut
+    }
     if (stop <= c.ms) return
     const color = typeof c.color === 'string' ? c.color : '#FCFCFC'
     const group = typeof c.group === 'number' ? c.group : 0
     clips.push(
       c.type === 'hold'
-        ? makeClip('hold', c.ms, color, { duration: stop - c.ms, fade: nearestTime(Number(c.fade ?? 0)), group })
+        ? makeClip('hold', c.ms, color, { duration: stop - c.ms, fade: nearestTime(Number(c.fade ?? 0)), fadeOut, group })
         : makeClip('effect', c.ms, color, {
             duration: stop - c.ms,
             effect: EFFECTS.includes(c.effect as EffectName) ? (c.effect as EffectName) : 'rainbow',
             bpm: typeof c.bpm === 'number' ? c.bpm : bpm,
+            colors: Array.isArray(c.colors)
+              ? c.colors.filter((x): x is string => typeof x === 'string' && /^#?[0-9a-f]{6}$/i.test(x)).map(snapColor).slice(0, MAX_COLORS)
+              : [],
             group,
           }),
     )
