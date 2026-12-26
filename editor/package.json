@@ -1,0 +1,27 @@
+{
+  "name": "pixmob-show-editor",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/shows.mjs && vite",
+    "build": "node scripts/shows.mjs && tsc -p . && vite build",
+    "test": "vitest run",
+    "preview": "vite preview",
+    "shows": "node scripts/shows.mjs"
+  },
+  "dependencies": {
+    "js-md5": "^0.11.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.65.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

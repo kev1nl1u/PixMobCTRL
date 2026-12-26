@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T01:40:53+00:00",
+  "title": "Design System: PixMob show editor",
+  "extensions": {
+    "colorMeta": {
+      "shell": {
+        "role": "neutral",
+        "displayName": "Shell",
+        "canonical": "#121211",
+        "tonalRamp": [
+          "#272726",
+          "#444440",
+          "#61615c",
+          "#7e7e77",
+          "#999993",
+          "#b5b5b0",
+          "#d2d2d0",
+          "#f2f2f2"
+        ]
+      },
+      "shell-low": {
+        "role": "neutral",
+        "displayName": "Shell Low",
+        "canonical": "#171715",
+        "tonalRamp": [
+          "#272726",
+          "#444440",
+          "#61615c",
+          "#7e7e77",
+          "#999993",
+          "#b5b5b0",
+          "#d2d2d0",
+          "#f2f2f2"
+        ]
+      },
+      "shell-container": {
+        "role": "neutral",
+        "displayName": "Shell Container",
+        "canonical": "#1c1b19",
+        "tonalRamp": [
+          "#272726",
+          "#444440",
+          "#61615c",
+          "#7e7e77",
+          "#999993",
+          "#b5b5b0",
+          "#d2d2d0",
+          "#f2f2f2"
+        ]
+      },
+      "shell-high": {
+        "role": "neutral",
+        "displayName": "Shell High",
+        "canonical": "#262522",
+        "tonalRamp": [
+          "#272726",
+          "#444440",
+          "#61615c",
+          "#7e7e77",
+          "#999993",
+          "#b5b5b0",
+          "#d2d2d0",
+          "#f2f2f2"
+        ]
+      },
+      "shell-highest": {
+        "role": "neutral",
+        "displayName": "Shell Highest",
+        "canonical": "#302f2b",
+        "tonalRamp": [
+          "#272726",
+          "#444440",
+          "#61615c",
+          "#7e7e77",
+          "#999993",
+          "#b5b5b0",
+          "#d2d2d0",
+          "#f2f2f2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#eceae3",
+        "tonalRamp": [
+          "#2a2822",
+          "#4f4936",
+          "#70684c",
+          "#928763",
+          "#aaa282",
+          "#c1bba4",
+          "#dad6c8",
+          "#f4f3f1"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#b9b6ac",
+        "tonalRamp": [
+          "#2a2822",
+          "#4f4936",
+          "#70684c",
+          "#928763",
+          "#aaa282",
+          "#c1bba4",
+          "#dad6c8",
+          "#f4f3f1"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Ink Faint",
+        "canonical": "#8d8a81",
+        "tonalRamp": [
+          "#2a2822",
+          "#4f4936",
+          "#70684c",
+          "#928763",
+          "#aaa282",
+          "#c1bba4",
+          "#dad6c8",
+          "#f4f3f1"
+        ]
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Outline",
+        "canonical": "#706d64",
+        "tonalRamp": [
+          "#272725",
+          "#46443f",
+          "#646159",
+          "#817e73",
+          "#9c9991",
+          "#b7b5ae",
+          "#d4d2cf",
+          "#f3f2f2"
+        ]
+      },
+      "outline-soft": {
+        "role": "neutral",
+        "displayName": "Outline Soft",
+        "canonical": "#3b3934",
+        "tonalRamp": [
+          "#272725",
+          "#46443f",
+          "#646159",
+          "#817e73",
+          "#9c9991",
+          "#b7b5ae",
+          "#d4d2cf",
+          "#f3f2f2"
+        ]
+      },
+      "led": {
+        "role": "primary",
+        "displayName": "LED White",
+        "canonical": "#f5f2e7",
+        "tonalRamp": [
+          "#2f2b1e",
+          "#5e5227",
+          "#857537",
+          "#ad9748",
+          "#c2af6b",
+          "#d2c493",
+          "#e4dcbe",
+          "#f5f4ef"
+        ]
+      },
+      "led-hot": {
+        "role": "primary",
+        "displayName": "LED Hot",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#2f2b1e",
+          "#5e5227",
+          "#857537",
+          "#ad9748",
+          "#c2af6b",
+          "#d2c493",
+          "#e4dcbe",
+          "#f5f4ef"
+        ]
+      },
+      "on-led": {
+        "role": "primary",
+        "displayName": "On LED",
+        "canonical": "#1c1b17",
+        "tonalRamp": [
+          "#2f2b1e",
+          "#5e5227",
+          "#857537",
+          "#ad9748",
+          "#c2af6b",
+          "#d2c493",
+          "#e4dcbe",
+          "#f5f4ef"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Error",
+        "canonical": "#ffb4a6",
+        "tonalRamp": [
+          "#3b1811",
+          "#851500",
+          "#bd1e00",
+          "#f52700",
+          "#ff4f2e",
+          "#ff7e66",
+          "#ffb2a3",
+          "#f9edeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Welcome heading of the empty state only; width axis at 125%."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The editable song title in the top bar."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dialog headings."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "The product name in the top bar."
+      },
+      "body-large": {
+        "displayName": "Body Large",
+        "purpose": "Welcome copy and the artist field."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Root size for all interface text; buttons and panel titles at 600."
+      },
+      "readout": {
+        "displayName": "Readout",
+        "purpose": "The dock time readout, tabular figures."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, badges, stage times, menu section labels, macro meta."
+      },
+      "canvas-label": {
+        "displayName": "Canvas Label",
+        "purpose": "Lane names and ruler times drawn on the timeline canvas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 14px 36px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.35)",
+        "purpose": "The only shadow: floating panels, dock, menus, dialogs, toasts."
+      },
+      {
+        "name": "swatch-ring",
+        "value": "inset 0 0 0 1px rgb(255 255 255 / 0.12)",
+        "purpose": "Hairline that keeps dark swatches visible on the dock."
+      },
+      {
+        "name": "swatch-selected",
+        "value": "0 0 0 2px var(--shell), inset 0 0 0 1px rgb(0 0 0 / 0.2)",
+        "purpose": "Gap ring of the selected swatch, with a 2px LED White border."
+      },
+      {
+        "name": "dialog-scrim",
+        "value": "rgb(0 0 0 / 0.55)",
+        "purpose": "Native dialog backdrop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one easing curve (--ease) for every transition and the toast rise."
+      },
+      {
+        "name": "press",
+        "value": "120ms",
+        "purpose": "Button press nudge, play scale, swatch hover scale."
+      },
+      {
+        "name": "hover",
+        "value": "160ms",
+        "purpose": "Background and border changes on hover."
+      },
+      {
+        "name": "toast-rise",
+        "value": "220ms",
+        "purpose": "Toast enters 8px up with opacity."
+      },
+      {
+        "name": "dock-tint",
+        "value": "240ms",
+        "purpose": "Dock background following the light at the playhead while playing."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "1ms",
+        "purpose": "Under prefers-reduced-motion: reduce every animation and transition lasts 1ms and the dock keeps Shell Container while playing."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "inspector-3col",
+        "value": "1279px"
+      },
+      {
+        "name": "inspector-left",
+        "value": "1179px"
+      },
+      {
+        "name": "topbar-icons",
+        "value": "1100px"
+      },
+      {
+        "name": "compact",
+        "value": "900px"
+      },
+      {
+        "name": "small-note",
+        "value": "700px"
+      },
+      {
+        "name": "phone",
+        "value": "560px"
+      }
+    ],
+    "zIndex": [
+      {
+        "name": "welcome",
+        "value": "1"
+      },
+      {
+        "name": "--z-float",
+        "value": "10"
+      },
+      {
+        "name": "--z-popover",
+        "value": "20",
+        "purpose": "Drop-zone outline."
+      },
+      {
+        "name": "--z-toast",
+        "value": "25"
+      },
+      {
+        "name": "--z-menu",
+        "value": "30"
+      },
+      {
+        "name": "dialog",
+        "value": "top layer",
+        "purpose": "showModal() puts dialogs in the browser's top layer."
+      }
+    ],
+    "layout": {
+      "ruler": "30px",
+      "overview": "18px",
+      "waveMin": "210px",
+      "dockRoom": "96px",
+      "handle": "22px",
+      "edge": "7px",
+      "snap": "8px",
+      "floatGutter": "16px",
+      "floatTop": "54px",
+      "lanesTopVar": "--lanes-top"
+    }
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default pill button for secondary actions.",
+      "html": "<button class=\"ds-btn\"><svg width=\"20\" height=\"20\" viewBox=\"0 -960 960 960\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h240l80 80h320q33 0 56.5 23.5T880-640H447l-80-80H160v480l96-320h684L837-217q-8 26-29.5 41.5T760-160H160Zm84-80h516l72-240H316l-72 240Zm0 0 72-240-72 240Zm-84-400v-80 80Z\"/></svg>Apri canzone</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;font-family:'Archivo',system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background 160ms cubic-bezier(0.16, 1, 0.3, 1),transform 120ms cubic-bezier(0.16, 1, 0.3, 1),border-color 160ms cubic-bezier(0.16, 1, 0.3, 1);background:#1c1b19;color:#eceae3;border:1px solid #3b3934;}.ds-btn:hover{background:#262522;border-color:#706d64;}.ds-btn:active{transform:translateY(1px);}.ds-btn:focus-visible{outline:2px solid #f5f2e7;outline-offset:2px;}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "LED White pill for the main action (Export, Open song).",
+      "html": "<button class=\"ds-btn-primary\">Esporta per l'app</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;font-family:'Archivo',system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background 160ms cubic-bezier(0.16, 1, 0.3, 1),transform 120ms cubic-bezier(0.16, 1, 0.3, 1),border-color 160ms cubic-bezier(0.16, 1, 0.3, 1);background:#f5f2e7;color:#1c1b17;border:1px solid #f5f2e7;}.ds-btn-primary:hover{background:#ffffff;}.ds-btn-primary:active{transform:translateY(1px);}.ds-btn-primary:focus-visible{outline:2px solid #f5f2e7;outline-offset:2px;}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet-hover",
+      "description": "Transparent top-bar action that fills on hover.",
+      "html": "<button class=\"ds-btn-quiet\">Importa show</button>",
+      "css": ".ds-btn-quiet{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;font-family:'Archivo',system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background 160ms cubic-bezier(0.16, 1, 0.3, 1),transform 120ms cubic-bezier(0.16, 1, 0.3, 1),border-color 160ms cubic-bezier(0.16, 1, 0.3, 1);background:transparent;color:#eceae3;border:1px solid transparent;}.ds-btn-quiet:hover{background:#262522;}.ds-btn-quiet:active{transform:translateY(1px);}.ds-btn-quiet:focus-visible{outline:2px solid #f5f2e7;outline-offset:2px;}"
+    },
+    {
+      "name": "Play Button",
+      "kind": "button",
+      "refersTo": "play-button",
+      "description": "The dock's 48px LED White play control.",
+      "html": "<button class=\"ds-play\" aria-label=\"Riproduci\"><svg width=\"24\" height=\"24\" viewBox=\"0 -960 960 960\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M320-200v-560l440 280-440 280Z\"/></svg></button>",
+      "css": ".ds-play{width:48px;height:48px;border-radius:999px;border:0;display:grid;place-items:center;background:#f5f2e7;color:#1c1b17;cursor:pointer;transition:transform 120ms cubic-bezier(0.16, 1, 0.3, 1),background 160ms cubic-bezier(0.16, 1, 0.3, 1);}.ds-play:hover{background:#ffffff;}.ds-play:active{transform:scale(0.96);}.ds-play:focus-visible{outline:2px solid #f5f2e7;outline-offset:2px;}"
+    },
+    {
+      "name": "Tool Switch",
+      "kind": "chip",
+      "refersTo": "segmented-on",
+      "description": "Segmented pill choosing Luce, Effetto or Flash.",
+      "html": "<div class=\"ds-seg\"><button aria-pressed=\"true\">Luce</button><button aria-pressed=\"false\">Effetto</button><button aria-pressed=\"false\">Flash</button></div>",
+      "css": ".ds-seg{display:inline-flex;padding:3px;border-radius:999px;background:#121211;border:1px solid #3b3934;font-family:'Archivo',system-ui,sans-serif;}.ds-seg button{height:32px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#b9b6ac;font:inherit;font-size:14px;font-weight:600;cursor:pointer;}.ds-seg button:hover{color:#eceae3;}.ds-seg button[aria-pressed='true']{background:#f5f2e7;color:#1c1b17;}.ds-seg button:focus-visible{outline:2px solid #f5f2e7;outline-offset:2px;}.ds-seg button:active{transform:translateY(1px);}"
+    },
+    {
+      "name": "Swatches",
+      "kind": "chip",
+      "refersTo": "swatch",
+      "description": "Preset color dots in the dock, selected one ringed in LED White.",
+      "html": "<div class=\"ds-swatches\"><button class=\"ds-swatch\" style=\"background:#FC0000\" aria-pressed=\"true\"></button><button class=\"ds-swatch\" style=\"background:#00FC00\" aria-pressed=\"false\"></button><button class=\"ds-swatch\" style=\"background:#0000FC\" aria-pressed=\"false\"></button><button class=\"ds-swatch\" style=\"background:#FCFCFC\" aria-pressed=\"false\"></button></div>",
+      "css": ".ds-swatches{display:flex;gap:4px;padding:8px;background:#1c1b19;}.ds-swatch{width:24px;height:24px;border-radius:999px;border:2px solid transparent;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgb(255 255 255 / 0.12);transition:transform 120ms cubic-bezier(0.16, 1, 0.3, 1);}.ds-swatch:hover{transform:scale(1.12);}.ds-swatch:active{transform:scale(1);}.ds-swatch[aria-pressed='true']{border-color:#f5f2e7;box-shadow:0 0 0 2px #121211,inset 0 0 0 1px rgb(0 0 0 / 0.2);}.ds-swatch:focus-visible{outline:2px solid #f5f2e7;outline-offset:2px;}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Labelled inspector field on a Shell well.",
+      "html": "<label class=\"ds-field\"><span>Inizio</span><input value=\"0:03,70\"></label>",
+      "css": ".ds-field{display:grid;gap:4px;font-family:'Archivo',system-ui,sans-serif;width:160px;}.ds-field span{font-size:12px;font-weight:600;color:#b9b6ac;}.ds-field input{height:34px;border-radius:10px;border:1px solid #3b3934;background:#121211;padding:0 10px;color:#eceae3;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;}.ds-field input:hover{border-color:#706d64;}.ds-field input:focus-visible{outline:2px solid #f5f2e7;outline-offset:2px;}"
+    },
+    {
+      "name": "Floating Panel",
+      "kind": "card",
+      "refersTo": "floating-panel",
+      "description": "Solid molded panel that floats in the waveform band (macros, inspector, preview).",
+      "html": "<section class=\"ds-float\"><div class=\"ds-float-head\"><span class=\"ds-float-title\">Macro</span><span class=\"ds-badge\">1</span></div><p class=\"ds-float-note\">12,0 s, 1 elemento</p></section>",
+      "css": ".ds-float{width:256px;background:#1c1b19;border:1px solid #3b3934;border-radius:20px;box-shadow:0 14px 36px rgb(0 0 0 / 0.5),0 2px 8px rgb(0 0 0 / 0.35);color:#eceae3;font-family:'Archivo',system-ui,sans-serif;font-size:14px;}.ds-float-head{display:flex;align-items:center;gap:8px;padding:10px 10px 6px 16px;}.ds-float-title{font-weight:600;}.ds-badge{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:#302f2b;color:#b9b6ac;font-size:12px;font-weight:600;}.ds-float-note{margin:0;padding:4px 16px 14px;color:#8d8a81;font-size:12px;}"
+    },
+    {
+      "name": "Context Menu",
+      "kind": "nav",
+      "refersTo": "menu",
+      "description": "Right-click menu on the timeline, with shortcuts.",
+      "html": "<div class=\"ds-menu\" role=\"menu\"><button role=\"menuitem\">Salva come macro<kbd>M</kbd></button><button role=\"menuitem\">Copia<kbd>Ctrl C</kbd></button><hr><button role=\"menuitem\" disabled>Incolla<kbd>Ctrl V</kbd></button></div>",
+      "css": ".ds-menu{min-width:220px;padding:6px;background:#262522;border:1px solid #3b3934;border-radius:14px;box-shadow:0 14px 36px rgb(0 0 0 / 0.5),0 2px 8px rgb(0 0 0 / 0.35);font-family:'Archivo',system-ui,sans-serif;}.ds-menu button{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:#eceae3;font:inherit;font-size:14px;text-align:left;cursor:pointer;}.ds-menu button:hover,.ds-menu button:focus-visible{background:#302f2b;outline:none;}.ds-menu button:active{background:#302f2b;}.ds-menu button:disabled{opacity:0.4;cursor:default;background:transparent;}.ds-menu kbd{margin-left:auto;color:#8d8a81;font:inherit;font-size:12px;}.ds-menu hr{border:0;border-top:1px solid #3b3934;margin:6px 4px;}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Transient status above the dock, hidden while a menu or dialog is open.",
+      "html": "<div class=\"ds-toast\" role=\"status\">Macro \"Macro 1\" salvata</div>",
+      "css": ".ds-toast{display:inline-block;max-width:420px;padding:12px 16px;border-radius:14px;background:#302f2b;border:1px solid #3b3934;box-shadow:0 14px 36px rgb(0 0 0 / 0.5),0 2px 8px rgb(0 0 0 / 0.35);color:#eceae3;font-family:'Archivo',system-ui,sans-serif;font-size:14px;animation:ds-rise 220ms cubic-bezier(0.16, 1, 0.3, 1);}@keyframes ds-rise{from{opacity:0;transform:translateY(8px);}}@media (prefers-reduced-motion: reduce){.ds-toast{animation-duration:1ms;}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Braccialetto acceso",
+    "overview": "The editor is the Android app's world carried to a desk: the wristband's unlit plastic is the ground, LED white is the one interface accent, and every other color on screen belongs to the show being written. The song's timeline owns the whole viewport. Tools do not get panels of their own; they float over the timeline in molded, solid plastic and keep off the lanes where the lights are laid.\n\nThe shell is dark because lights are judged the way the wristband shows them in a dim room, so there is one dark scheme and no light mode. Chrome stays neutral and quiet so that a red hold reads as red. The one place the chrome takes color is the dock while the song plays, which borrows a tint of the light at the playhead, as the app's chrome does from its Ramp. The signature object is the wristband preview: a frosted shell drawn on canvas, lit by its four LEDs, playing the color at the playhead.\n\nRejected: the panel-boxed editor where sidebars, inspectors and toolbars eat the workspace; glass and blur chrome; any interface accent hue besides LED white.",
+    "keyCharacteristics": [
+      "The timeline fills the workspace edge to edge; everything else floats.",
+      "Warm near-black shell tones in five steps of tonal elevation, copied from the app.",
+      "LED white for primary actions, the active tool, the playhead and selections.",
+      "Archivo variable throughout, expanded on the width axis for the song title and the welcome heading.",
+      "Pills for controls, molded 20px corners for floating panels.",
+      "Italian copy and the Italian way of writing times."
+    ],
+    "rules": [
+      {
+        "name": "The One LED Rule",
+        "body": "LED White is the only accent the interface owns; every other hue on screen comes from a clip, a swatch, the overview strip or the preview. Audit test: hide the show and the screen is neutral except for LED White.",
+        "section": "colors"
+      },
+      {
+        "name": "The Six-Bit Rule",
+        "body": "Every color a show carries is snapped to 6 bits per channel (`snapColor`, each channel masked with `0xfc`), because that is all the wristband holds. Presets are written already snapped (FC, not FF), and the custom color picker snaps what it returns.",
+        "section": "colors"
+      },
+      {
+        "name": "The Borrowed Light Rule",
+        "body": "Chrome takes color from the show in one place only: while the song plays, the dock mixes 16% of the light at the playhead (`--live`, written by the preview) into Shell Container, eased over 240ms. Stopped, it returns to Shell Container. Nothing else tints.",
+        "section": "colors"
+      },
+      {
+        "name": "The Italian Time Rule",
+        "body": "Times shown to people are written the Italian way, with a decimal comma: `m:ss,cc` from `formatTime`, `2,4 s` from `formatSeconds`, `m:ss` for durations from `formatClock` (all in `src/model.ts`). `formatAt` (`m:ss.ss`) is the app's file format and appears only in the export, never on screen.",
+        "section": "typography"
+      },
+      {
+        "name": "The Waveform Band Rule",
+        "body": "Floating panels live only in the waveform band, above `--lanes-top`; the dock lives only in its reserved 96px at the bottom. Nothing persistent ever covers the Lights or Flashes lanes. Audit test: with every panel open, every light on screen is still visible and clickable.",
+        "section": "layout"
+      },
+      {
+        "name": "The Timeline Owns the Screen Rule",
+        "body": "No sidebar, no docked toolbar column, no panel that pushes the timeline narrower. A new tool floats in the waveform band or joins the dock.",
+        "section": "layout"
+      },
+      {
+        "name": "The Solid Plastic Rule",
+        "body": "Floating panels are opaque Shell Container with the Float shadow, never translucent or blurred: the waveform behind them is not meant to show through. The frosted look belongs to the wristband preview's canvas alone.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the timeline full-bleed and float every tool over it in the waveform band, above `--lanes-top`, with a 16px gutter and 54px from the top.",
+      "**Do** use LED White (#f5f2e7) as the only interface accent, with LED Hot (#ffffff) for its hover.",
+      "**Do** step elevation through the shell tones (#121211, #171715, #1c1b19, #262522, #302f2b) with a 1px Outline Soft (#3b3934) border and the single Float shadow.",
+      "**Do** make controls pills (999px) and floating panels 20px molded corners.",
+      "**Do** set every color a show carries to 6 bits per channel with `snapColor`, and take presets from `PRESETS`.",
+      "**Do** write times on screen with `formatTime`, `formatSeconds` and `formatClock`, Italian decimal comma, tabular figures.",
+      "**Do** keep the Italian UI copy and Archivo for every text, canvas labels included.",
+      "**Do** collapse motion to 1ms under `prefers-reduced-motion: reduce` and keep the dock at Shell Container there."
+    ],
+    "donts": [
+      "**Don't** add a sidebar, docked tool column or panel that narrows the timeline or covers the Lights and Flashes lanes.",
+      "**Don't** introduce an interface hue: no colored primary, no colored links, no tinted chrome beyond the dock's 16% playback tint.",
+      "**Don't** use `backdrop-filter`, translucency or blur on panels; they are solid plastic.",
+      "**Don't** add a second shadow recipe or hard offset shadows.",
+      "**Don't** show `m:ss.ss` with a decimal point to people; that is the export format.",
+      "**Don't** use a light theme; lights are judged on the dark shell.",
+      "**Don't** draw icons as text glyphs or emoji; use `Icon` with a path from `iconPaths.ts`."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "b34da49daa6fded31e6c317322869d57b5dc9eff4e0ff96d31f8dd4a083433c4"
+  }
+}

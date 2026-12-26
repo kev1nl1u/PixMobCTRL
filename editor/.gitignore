@@ -1,0 +1,5 @@
+node_modules
+dist
+public/shows
+.impeccable/review
+.impeccable/live
