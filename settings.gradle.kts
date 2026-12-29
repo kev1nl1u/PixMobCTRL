@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "IR Sender"
+rootProject.name = "PixMobCTRL"
 include(":app", ":core")
