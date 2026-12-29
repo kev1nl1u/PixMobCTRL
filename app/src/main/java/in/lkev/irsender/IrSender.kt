@@ -64,7 +64,7 @@ class IrSender(context: Context, private val listener: Listener) {
             } catch (e: RuntimeException) {
                 log("Show error: ${e.localizedMessage ?: e}")
             }
-        }, 0, TICK_MS, TimeUnit.MILLISECONDS)
+        }, 0, ShowPlayer.TICK_MS, TimeUnit.MILLISECONDS)
     }
 
     /** Runs [cue] on the running show right away. */
@@ -127,9 +127,5 @@ class IrSender(context: Context, private val listener: Listener) {
 
     private fun log(message: String) {
         main.post { listener.onLog(message) }
-    }
-
-    private companion object {
-        const val TICK_MS = 20L
     }
 }

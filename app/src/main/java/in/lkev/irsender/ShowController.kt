@@ -48,6 +48,12 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
     })
 
     private val prefs = activity.getPreferences(Context.MODE_PRIVATE)
+
+    init {
+        music.castDelayMs = prefs.getLong(PREF_CAST_DELAY, 0)
+        music.spotifyDelayMs = prefs.getLong(PREF_SPOTIFY_DELAY, 0)
+    }
+
     private val handler = Handler(Looper.getMainLooper())
     private var track: Pair<String?, String?>? = null
 
@@ -60,6 +66,7 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
     /** Asked the music app for this show's song, not on yet. */
     var waiting: ShowLibrary.Entry? = null
         private set
+    private val notStarted = Runnable { giveUp() }
 
     var color = Rgb.hex(PRESETS[0])
     var attack = Time.T32
@@ -91,13 +98,18 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
 
     val canSkip get() = music.connected
 
+    val canSeek get() = !music.connected || music.canSeek
+
     /** Light while a show plays or a take is recorded. */
     val keepsScreenOn get() = running?.entry != null || recording != null
 
     fun start() {
         library.load().forEach { ui.onLog("Show not loaded: $it") }
         val saved = prefs.getString(PREF_MUSIC_APP, null)
-        music.connect(if (saved == null) apps.firstOrNull() else apps.firstOrNull { it.service.flattenToString() == saved })
+        // an update of the app can bring another service
+        val app = if (saved == null) apps.firstOrNull() else apps.firstOrNull { it.service.flattenToString() == saved }
+            ?: apps.firstOrNull { it.service.packageName == saved.substringBefore('/') }
+        music.connect(app)
     }
 
     fun resume() = music.reconnect()
@@ -109,9 +121,25 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
         sender.shutdown()
     }
 
+    /** Lights off and no song followed, until [resume]. */
+    fun stop() {
+        music.disconnect()
+        stopAll()
+        sender.send(Programs.off())
+    }
+
+    /** Lights held back by this much with Spotify, or while the song plays on a Chromecast. */
+    var lightDelayMs: Long
+        get() = if (music.spotify != null) music.spotifyDelayMs else music.castDelayMs
+        set(value) {
+            if (music.spotify != null) music.spotifyDelayMs = value else music.castDelayMs = value
+            prefs.edit { putLong(if (music.spotify != null) PREF_SPOTIFY_DELAY else PREF_CAST_DELAY, value) }
+        }
+
     fun useMusicApp(app: NowPlaying.App?) {
         if (app?.service == music.app?.service) return
         prefs.edit { putString(PREF_MUSIC_APP, app?.service?.flattenToString().orEmpty()) }
+        stopShow()
         music.connect(app)
     }
 
@@ -123,20 +151,24 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
                 if (running?.entry !== entry) startShow(entry, MusicClock(music))
                 music.play()
             } else {
-                waiting = entry
-                music.playSong(entry.show.title, entry.show.artist)
-                handler.postDelayed({
-                    if (!sameShow(waiting, entry)) return@postDelayed
-                    waiting = null
-                    ui.onMessage(activity.getString(R.string.not_started, entry.show.title, music.app?.label.orEmpty()))
-                    ui.onShowChanged()
-                }, START_TIMEOUT_MS)
+                val link = music.spotify?.linkOf(entry) ?: library.spotifyLink(entry)
+                waiting = entry.takeIf { music.playSong(entry.show.title, entry.show.artist, link) }
+                handler.removeCallbacks(notStarted)
+                handler.postDelayed(notStarted, if (music.spotify?.heard == true) AD_TIMEOUT_MS else START_TIMEOUT_MS)
             }
         } else {
             waiting = null
             ui.onMessage(activity.getString(R.string.free_clock))
             startShow(entry, FreeClock())
         }
+        ui.onShowChanged()
+    }
+
+    private fun giveUp() {
+        val entry = waiting ?: return
+        waiting = null
+        // the page then says how to connect Spotify
+        if (music.spotify?.silent() != true) ui.onMessage(activity.getString(R.string.not_started, entry.show.title, music.app?.label.orEmpty()))
         ui.onShowChanged()
     }
 
@@ -152,7 +184,7 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
     fun link(entry: ShowLibrary.Entry) {
         val title = music.title ?: return
         val linked = try {
-            library.link(entry, title, music.artist.orEmpty())
+            library.link(entry, title, music.artist.orEmpty(), music.spotify?.link)
         } catch (e: Exception) {
             ui.onMessage(e.localizedMessage ?: e.toString())
             return
@@ -244,7 +276,7 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
     fun scanGroups(onStep: (String) -> Unit) {
         stopAll()
         sender.send(Programs.off())
-        ui.onLog("Group scan: cyan flash to groups 1..31, one every 1.2s")
+        ui.onLog("Channel scan: cyan flash to channels 1..31, one every 1.2s")
         for (g in 1..31) {
             val flash = SingleColorExt(Rgb(0, 252, 252), Time.T0, Time.T480, Time.T96, group = g)
             sender.send(listOf(flash), delayMs = (g - 1) * 1200L) { onStep(activity.getString(R.string.scan_group, g)) }
@@ -257,7 +289,7 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
         if (changed) {
             track = now
             // whatever song starts ends the wait
-            waiting = null
+            if (music.title != null) waiting = null
             finishRecording(restart = false)
         }
         // a song resuming takes over from the buttons played while it was paused
@@ -280,7 +312,9 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
         val player = ShowPlayer(entry?.show ?: Show("", "", emptyList())) { cue -> activity.runOnUiThread { ui.onLog("♪ $cue") } }
         sender.show(player, clock::playingMs)
         running = Running(entry, clock)
-        if (entry != null) ui.onLog("▶ $entry")
+        if (entry == null) return
+        ui.onLog("▶ $entry")
+        if (clock is MusicClock) music.spotify?.learn(entry)
     }
 
     private fun stopShow() {
@@ -343,9 +377,14 @@ class ShowController(private val activity: AppCompatActivity, private val ui: Ui
 
     companion object {
         const val PREF_MUSIC_APP = "music_app"
+        const val PREF_CAST_DELAY = "cast_delay"
+        const val PREF_SPOTIFY_DELAY = "spotify_delay"
 
         /** Time the music app gets to start a song asked from Songs. */
         const val START_TIMEOUT_MS = 12_000L
+
+        /** Free Spotify may play ads first, and says nothing of them. */
+        const val AD_TIMEOUT_MS = 60_000L
 
         val PRESETS = listOf("#FC0000", "#FC6000", "#FCC000", "#00FC00", "#00FCFC", "#0000FC", "#8000FC", "#FC40A0", "#CCCCCC")
 

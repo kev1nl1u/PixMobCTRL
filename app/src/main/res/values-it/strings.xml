@@ -13,6 +13,7 @@
     <string name="no_song_hint">Avvia una canzone su %1$s, o scegline una in Canzoni.</string>
     <string name="no_song_hint_free">Scegli una canzone in Canzoni, poi falla partire nella tua app musicale.</string>
     <string name="pick_song">Scegli una canzone</string>
+    <string name="channel">Canale %1$d</string>
     <string name="no_show_for_song">Questa canzone non ha ancora uno show: scegline uno, o registralo da Manuale.</string>
     <string name="pick_show">Scegli lo show</string>
     <string name="pick_show_title">Show per %1$s</string>
@@ -34,6 +35,9 @@
     <string name="starting">Avvio…</string>
     <string name="your_version">Versione tua</string>
     <string name="song_meta">%1$s, %2$s</string>
+    <string name="search_songs">Cerca una canzone</string>
+    <string name="no_songs">Nessuno show per «%1$s»</string>
+    <string name="no_songs_hint">Controlla come l\'hai scritto, oppure importa uno show fatto con l\'editor.</string>
 
     <string name="section_color">Colore</string>
     <string name="section_envelope">Inviluppo</string>
@@ -45,21 +49,21 @@
     <string name="sustain">Durata</string>
     <string name="release">Rilascio</string>
     <string name="chance">Probabilità</string>
-    <string name="group">Gruppo</string>
+    <string name="group">Canale</string>
     <string name="group_hint">0 = tutti</string>
     <string name="tap">Tap</string>
     <string name="stop">Stop</string>
     <string name="identify_firmware">Identifica firmware</string>
-    <string name="find_group">Trova gruppo</string>
+    <string name="find_group">Trova canale</string>
     <string name="stop_all">Ferma tutto</string>
-    <string name="raw_hint">Durate in µs, separate da spazi o virgole</string>
+    <string name="raw_hint">Durate in µs, con spazi o virgole</string>
     <string name="send">Invia</string>
     <string name="decode">Decodifica</string>
     <string name="clear_log">Pulisci</string>
     <string name="emitter_ok">Infrarossi pronti, %1$s</string>
     <string name="no_emitter">Questo telefono non ha l\'infrarosso</string>
     <string name="scan_firmware">Firmware 0x%1$02X? Si accende %2$s</string>
-    <string name="scan_group">Gruppo %1$d: lampeggia ciano se è suo</string>
+    <string name="scan_group">Canale %1$d: lampeggia ciano se è suo</string>
 
     <string name="section_music">App musicale</string>
     <string name="music_app_hint">App da seguire</string>
@@ -69,6 +73,26 @@
     <string name="music_refused">%1$s non accetta altre app: scegline un\'altra</string>
     <string name="music_idle">%1$s: niente in riproduzione</string>
     <string name="music_playing">%1$s: %2$s</string>
+    <string name="spotify_setup">Collega Spotify</string>
+    <string name="spotify_setup_hint">In Spotify attiva «Stato trasmissione dispositivo», poi fai partire una canzone.</string>
+    <string name="spotify_open_option">Apri l\'opzione in Spotify</string>
+    <string name="spotify_silent">Spotify non dice ancora che canzone suona. Nelle sue impostazioni: Riproduzione, Comandi di ascolto, «Stato trasmissione dispositivo». Poi fai partire una canzone.</string>
+    <string name="spotify_tap_song">Tocca %1$s: le luci partono da sole</string>
+    <string name="spotify_not_opening">Spotify non si apre: controlla che sia installato</string>
+    <string name="play_on">Riproduci su</string>
+    <string name="this_phone">Questo telefono</string>
+    <string name="cast_searching">Cerco i Chromecast…</string>
+    <string name="cast_none">Nessun Chromecast su questa rete Wi-Fi</string>
+    <string name="cast_switching">Symfonium passa a %1$s: può volerci qualche secondo</string>
+    <string name="cast_local">Symfonium torna su questo telefono</string>
+    <string name="cast_delay_title">Ritardo delle luci sul Chromecast</string>
+    <string name="cast_delay">Ritardo delle luci sul Chromecast: %1$d ms</string>
+    <string name="cast_delay_hint">Mentre la canzone suona su un Chromecast, le luci aspettano questo tempo. Alzalo se arrivano prima della musica.</string>
+    <string name="light_delay_title">Ritardo delle luci</string>
+    <string name="light_delay">Ritardo delle luci: %1$d ms</string>
+    <string name="light_delay_hint">Le luci aspettano questo tempo. Alzalo se arrivano prima della musica, come con casse e cuffie Bluetooth.</string>
+    <string name="lights_channel">Luci in sottofondo</string>
+    <string name="lights_follow">Le luci seguono %1$s</string>
     <string name="section_shows">Show</string>
     <string name="import_show">Importa uno show</string>
     <string name="share_show">Condividi uno show</string>

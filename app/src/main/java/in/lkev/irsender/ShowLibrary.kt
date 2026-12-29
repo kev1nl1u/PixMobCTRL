@@ -8,6 +8,7 @@ import `in`.lkev.pixmob.Cue
 import `in`.lkev.pixmob.Show
 import `in`.lkev.pixmob.ShowSpec
 import java.io.File
+import java.text.Normalizer
 
 /**
  * Shows bundled in assets/shows plus the ones recorded or imported into files/shows, which win
@@ -16,6 +17,8 @@ import java.io.File
 class ShowLibrary(private val context: Context) {
     /** [map] keeps the fields the player ignores (album, year…) for saving back; [saved] ones were recorded or imported. */
     class Entry(val map: Map<String, Any?>, val show: Show, val saved: Boolean = false) {
+        val album get() = map["album"] as? String
+
         override fun toString() = name(show.artist, show.title)
     }
 
@@ -29,6 +32,7 @@ class ShowLibrary(private val context: Context) {
 
     var entries = emptyList<Entry>()
         private set
+    private var spotifyLinks = emptyMap<String, String>()
 
     /** Reloads every file; returns the errors of those that do not parse. */
     fun load(): List<String> {
@@ -42,13 +46,35 @@ class ShowLibrary(private val context: Context) {
         }
         val saved = dir.listFiles().orEmpty().sortedBy { it.name }.flatMap { file -> read(file.name, true, file::readText) }
         entries = (bundled + saved).associateBy { key(it.show.title, it.show.artist) }.values.sortedBy { it.toString().lowercase() }
+        // a version without its link keeps the bundled one's
+        spotifyLinks = buildMap {
+            for (e in bundled + saved) (e.map["spotify"] as? String)?.let { put(key(e.show.title, e.show.artist), it) }
+        }
         return errors
     }
 
-    /** The show for a track as music apps name it: "Viva La Vida" by "Coldplay, BTS" finds Coldplay's "Viva la Vida". */
+    /** The `spotify` field of [entry]: its song there. */
+    fun spotifyLink(entry: Entry): String? = spotifyLinks[key(entry.show.title, entry.show.artist)]
+
+    /**
+     * The show for a track as music apps name it: "Viva La Vida" by "Coldplay, BTS" finds Coldplay's
+     * "Viva la Vida". Spotify may name one artist of many: then one in common is enough.
+     */
     fun find(title: String?, artist: String?): Entry? {
         val t = normalize(title ?: return null)
-        return entries.firstOrNull { normalize(it.show.title) == t && artist.orEmpty().contains(it.show.artist, ignoreCase = true) }
+        val same = entries.filter { normalize(it.show.title) == t }
+        val names = artists(artist.orEmpty())
+        return same.firstOrNull { artist.orEmpty().contains(it.show.artist, ignoreCase = true) }
+            ?: same.firstOrNull { artists(it.show.artist).any(names::contains) }
+    }
+
+    /** The shows with every word of [query] in their title, artist or album. */
+    fun search(query: String): List<Entry> {
+        val words = fold(query).split(' ')
+        return entries.filter { e ->
+            val text = fold("${e.show.title} ${e.show.artist} ${e.album.orEmpty()}")
+            words.all(text::contains)
+        }
     }
 
     /** Saves [cues] as the show of [title] by [artist], with the other fields of [base]. */
@@ -75,14 +101,16 @@ class ShowLibrary(private val context: Context) {
     }
 
     /**
-     * Makes [entry] the show of [title] by [artist], as the music app names the song: a recorded or
-     * imported show moves there, a bundled one is copied.
+     * Makes [entry] the show of [title] by [artist], as the music app names the song, at
+     * [spotifyLink] on Spotify: a recorded or imported show moves there, a bundled one is copied.
      */
-    fun link(entry: Entry, title: String, artist: String): Entry {
+    fun link(entry: Entry, title: String, artist: String, spotifyLink: String? = null): Entry {
         if (entry.saved) file(entry).delete()
-        write(LinkedHashMap(entry.map).apply {
+        write(LinkedHashMap(entry.map - "spotify" - "cues").apply {
             put("title", title)
             put("artist", artist)
+            if (spotifyLink != null) put("spotify", spotifyLink)
+            put("cues", entry.map["cues"])
         })
         load()
         return entries.first { key(it.show.title, it.show.artist) == key(title, artist) }
@@ -116,6 +144,20 @@ class ShowLibrary(private val context: Context) {
         fun name(artist: String, title: String) = if (artist.isEmpty()) title else "$artist - $title"
 
         fun key(title: String, artist: String) = normalize(title) + "\n" + artist.lowercase()
+
+        /** The single names in "Martin Garrix • Mesto feat. Wilhelm". */
+        fun artists(names: String) = names.lowercase()
+            .split(Regex("[•,;/&]|\\b(?:feat|ft)\\b\\.?|\\sx\\s"))
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+
+        /** Lowercase letters and digits, without accents and apostrophes: "Don't Panic" is "dont panic". */
+        fun fold(text: String) = Normalizer.normalize(text, Normalizer.Form.NFD)
+            .replace(Regex("[\\p{Mn}'’]"), "")
+            .lowercase()
+            .replace(Regex("[^\\p{L}\\p{Nd}]+"), " ")
+            .trim()
 
         /** Lowercase, without "(Live)", "[2023 Remaster]" or " - Remastered". */
         fun normalize(title: String) = title.lowercase()

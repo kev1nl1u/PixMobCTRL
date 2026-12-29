@@ -16,6 +16,8 @@ class ShowPage(
     private val controller: ShowController,
     onPickSong: () -> Unit,
     onPickShow: () -> Unit,
+    onSpotifyOption: () -> Unit,
+    onCast: () -> Unit,
     onSettings: () -> Unit,
 ) {
     val field: LightFieldView = root.findViewById(R.id.field)
@@ -24,6 +26,7 @@ class ShowPage(
     private val title: TextView = root.findViewById(R.id.songTitle)
     private val artist: TextView = root.findViewById(R.id.songArtist)
     private val pickSong: MaterialButton = root.findViewById(R.id.pickSongButton)
+    private val songBlock: View = root.findViewById(R.id.songBlock)
     private val panel: View = root.findViewById(R.id.panel)
     private val strip: ShowStripView = root.findViewById(R.id.strip)
     private val stripNote: TextView = root.findViewById(R.id.stripNote)
@@ -33,15 +36,22 @@ class ShowPage(
     private val prev: MaterialButton = root.findViewById(R.id.prevButton)
     private val play: MaterialButton = root.findViewById(R.id.playButton)
     private val next: MaterialButton = root.findViewById(R.id.nextButton)
+    private val cast = toolbar.menu.findItem(R.id.actionCast)
     private var dragging = false
 
     init {
         toolbar.setOnMenuItemClickListener {
-            onSettings()
+            if (it.itemId == R.id.actionCast) onCast() else onSettings()
             true
         }
         // with a song playing that has no show, the button gives it one
-        pickSong.setOnClickListener { if (needsShow()) onPickShow() else onPickSong() }
+        pickSong.setOnClickListener {
+            when {
+                needsShow() -> onPickShow()
+                needsSpotify() -> onSpotifyOption()
+                else -> onPickSong()
+            }
+        }
         play.setOnClickListener { controller.togglePlay() }
         prev.setOnClickListener { controller.previous() }
         next.setOnClickListener { controller.next() }
@@ -56,22 +66,32 @@ class ShowPage(
             }
         })
         seek.addOnChangeListener { _, value, fromUser -> if (fromUser) position.text = clock(value.toLong()) }
-        panel.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> field.visibleBottom = v.top }
+        for (v in listOf(songBlock, panel)) {
+            v.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> field.place(toolbar.bottom, songBlock.top, panel.top) }
+        }
     }
 
     fun update() {
         val waiting = controller.waiting
         val has = controller.hasSong
-        title.text = waiting?.show?.title ?: controller.title ?: context.getString(R.string.no_song)
+        title.text = waiting?.show?.title ?: controller.title ?: context.getString(if (needsSpotify()) R.string.spotify_setup else R.string.no_song)
         artist.text = when {
             waiting != null -> context.getString(R.string.waiting, waiting.show.title, controller.music.app?.label.orEmpty())
             has -> controller.artist.orEmpty()
+            needsSpotify() -> context.getString(R.string.spotify_setup_hint)
             controller.music.app != null -> context.getString(R.string.no_song_hint, controller.music.app?.label)
             else -> context.getString(R.string.no_song_hint_free)
         }
         val entry = controller.current
         pickSong.isVisible = (!has && waiting == null) || needsShow()
-        pickSong.setText(if (needsShow()) R.string.pick_show else R.string.pick_song)
+        pickSong.setText(
+            when {
+                needsShow() -> R.string.pick_show
+                needsSpotify() -> R.string.spotify_open_option
+                else -> R.string.pick_song
+            },
+        )
+        field.groups = controller.running?.entry?.show?.groups.orEmpty()
         strip.show = entry?.show
         stripNote.isVisible = has && entry == null
         stripNote.setText(R.string.no_show_for_song)
@@ -80,10 +100,16 @@ class ShowPage(
         val playing = controller.isPlaying
         play.setIconResource(if (playing) R.drawable.ic_pause_fill else R.drawable.ic_play_arrow_fill)
         play.contentDescription = context.getString(if (playing) R.string.pause else R.string.play)
+        // only Symfonium moves to a Chromecast when asked
+        cast.isVisible = controller.music.isSymfonium && controller.music.connected
+        cast.setIcon(if (controller.music.casting) R.drawable.ic_cast_connected else R.drawable.ic_cast)
         tick()
     }
 
     private fun needsShow() = controller.music.title != null && controller.current == null && controller.waiting == null
+
+    /** Nothing ever came from Spotify: its option is off. */
+    private fun needsSpotify() = controller.music.spotify?.heard == false && !controller.hasSong && controller.waiting == null
 
     /** Position, several times a second. */
     fun tick() {
@@ -92,7 +118,7 @@ class ShowPage(
         val has = controller.hasSong
         strip.lengthMs = len
         strip.positionMs = if (has) pos else -1
-        seek.isEnabled = has && len > 0
+        seek.isEnabled = has && len > 0 && controller.canSeek
         if (len > 0 && !dragging) {
             if (seek.value > len) seek.value = 0f
             seek.valueTo = len.toFloat()
@@ -103,8 +129,8 @@ class ShowPage(
     }
 
     fun apply(r: Ramp) {
-        toolbar.setTitleTextColor(r.onField)
-        toolbar.menu.findItem(R.id.actionSettings)?.let { MenuItemCompat.setIconTintList(it, ColorStateList.valueOf(r.onField)) }
+        toolbar.setTitleTextColor(r.onTop)
+        for (item in listOf(cast, toolbar.menu.findItem(R.id.actionSettings))) MenuItemCompat.setIconTintList(item, ColorStateList.valueOf(r.onTop))
         title.setTextColor(r.onField)
         artist.setTextColor(r.onFieldMuted)
         pickSong.backgroundTintList = ColorStateList.valueOf(r.panel)
@@ -116,16 +142,16 @@ class ShowPage(
         stripNote.setTextColor(r.onPanelMuted)
         seek.trackActiveTintList = ColorStateList.valueOf(r.onPanel)
         seek.trackInactiveTintList = ColorStateList.valueOf(r.panelHigh)
-        seek.thumbTintList = ColorStateList.valueOf(r.onPanel)
         seek.haloTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(r.onPanel, 50))
         position.setTextColor(r.onPanelMuted)
         length.setTextColor(r.onPanelMuted)
-        val iconTint = ColorStateList(
+        val tint = ColorStateList(
             arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
             intArrayOf(ColorUtils.setAlphaComponent(r.onPanel, 90), r.onPanel),
         )
-        prev.iconTint = iconTint
-        next.iconTint = iconTint
+        seek.thumbTintList = tint
+        prev.iconTint = tint
+        next.iconTint = tint
         play.backgroundTintList = ColorStateList.valueOf(r.accent)
         play.iconTint = ColorStateList.valueOf(r.onAccent)
     }

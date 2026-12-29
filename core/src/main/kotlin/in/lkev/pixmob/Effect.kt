@@ -9,21 +9,24 @@ enum class Effect(val stepsPerBeat: Int) {
     /** Step length at [bpm], no shorter than [MIN_STEP_MS]. */
     fun stepMs(bpm: Int) = (60_000 / bpm / stepsPerBeat).coerceAtLeast(MIN_STEP_MS)
 
-    /** [colors]: confetti flashes them in turn, or random hues without them. */
-    fun frame(step: Int, stepMs: Int, color: Rgb, group: Int = 0, random: Random = Random.Default, colors: List<Rgb> = emptyList()): Command = when (this) {
-        STROBE -> SingleColorExt(color, Time.T0, Time.nearest(stepMs / 3), Time.T32, group = group)
-        PULSE -> SingleColorExt(color, Time.nearest(stepMs * 2 / 5), Time.T32, Time.nearest(stepMs * 2 / 5), group = group)
-        // each step fades from the current color into the next, the long sustain bridges the gap
-        RAINBOW -> SingleColorExt(hue(step * 30), Time.nearest(stepMs / 2), Time.T2400, Time.T480, group = group)
-        POLICE -> SingleColorExt(if (step % 2 == 0) RED else BLUE, Time.T0, Time.nearest(stepMs / 2), Time.T32, group = group)
-        TWINKLE -> SingleColorExt(color, Time.T32, Time.T96, Time.T192, Chance.P16, group)
-        FIRE -> SingleColorExt(Rgb(252, random.nextInt(32) * 4, 0), Time.T96, Time.nearest(stepMs / 2), Time.T96, group = group)
-        CONFETTI -> SingleColorExt(
-            if (colors.isEmpty()) hue(random.nextInt(12) * 30) else colors[step % colors.size],
-            Time.T0, Time.nearest(stepMs / 3), Time.T96, group = group,
-        )
-        // slow swells: each wristband joins a step with 32% chance, as in Coldplay show captures
-        GLOW -> SingleColorExt(color, Time.T960, Time.T192, Time.T960, Chance.P32, group)
+    /**
+     * [colors] go in turn, one a step. Without them strobe, pulse, twinkle and glow show [color], the others
+     * their own: the rainbow's hues, police red and blue, fire's flames, confetti's random hues.
+     */
+    fun frame(step: Int, stepMs: Int, color: Rgb, group: Int = 0, random: Random = Random.Default, colors: List<Rgb> = emptyList()): Command {
+        val turn = if (colors.isEmpty()) null else colors[step % colors.size]
+        return when (this) {
+            STROBE -> SingleColorExt(turn ?: color, Time.T0, Time.nearest(stepMs / 3), Time.T32, group = group)
+            PULSE -> SingleColorExt(turn ?: color, Time.nearest(stepMs * 2 / 5), Time.T32, Time.nearest(stepMs * 2 / 5), group = group)
+            // each step fades from the current color into the next, the long sustain bridges the gap
+            RAINBOW -> SingleColorExt(turn ?: hue(step * 30), Time.nearest(stepMs / 2), Time.T2400, Time.T480, group = group)
+            POLICE -> SingleColorExt(turn ?: if (step % 2 == 0) RED else BLUE, Time.T0, Time.nearest(stepMs / 2), Time.T32, group = group)
+            TWINKLE -> SingleColorExt(turn ?: color, Time.T32, Time.T96, Time.T192, Chance.P16, group)
+            FIRE -> SingleColorExt(turn ?: Rgb(252, random.nextInt(32) * 4, 0), Time.T96, Time.nearest(stepMs / 2), Time.T96, group = group)
+            CONFETTI -> SingleColorExt(turn ?: hue(random.nextInt(12) * 30), Time.T0, Time.nearest(stepMs / 3), Time.T96, group = group)
+            // slow swells: each wristband joins a step with 32% chance, as in Coldplay show captures
+            GLOW -> SingleColorExt(turn ?: color, Time.T960, Time.T192, Time.T960, Chance.P32, group)
+        }
     }
 
     override fun toString() = name.lowercase().replaceFirstChar(Char::titlecase)

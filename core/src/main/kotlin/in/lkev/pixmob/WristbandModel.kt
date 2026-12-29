@@ -5,6 +5,7 @@ import kotlin.random.Random
 /**
  * What one wristband shows for the frames it receives, at any moment: the attack fades from the
  * current color, release 0 keeps the color on as background, any other release fades back to it.
+ * While it fades in or out it hears nothing, so a frame that reaches it then is lost.
  * Each wristband rolls its own chance, so this one does too.
  */
 class WristbandModel(private val random: Random = Random.Default) {
@@ -20,6 +21,7 @@ class WristbandModel(private val random: Random = Random.Default) {
         private set
 
     fun receive(command: Command, nowMs: Long) {
+        if (!hears(nowMs)) return
         when (command) {
             is SingleColorExt -> if (random.nextInt(100) < command.chance.percent) {
                 start(command.color, command.attack.ms, command.sustain.ms, command.release.ms, nowMs)
@@ -29,13 +31,19 @@ class WristbandModel(private val random: Random = Random.Default) {
         }
     }
 
+    /** False while it fades in or out. */
+    fun hears(nowMs: Long): Boolean {
+        val t = nowMs - startMs
+        return t < 0 || t >= attackMs && (releaseMs == 0 || t < attackMs + sustainMs || t >= attackMs + sustainMs + releaseMs)
+    }
+
     /** Without [fades], colors cut where the wristband would start fading. */
     fun colorAt(nowMs: Long, fades: Boolean = true): Rgb {
         val t = nowMs - startMs
         return when {
-            t < attackMs -> if (fades) mix(from, target, t.toFloat() / attackMs) else target
+            t < attackMs -> if (fades) from.mix(target, t.toFloat() / attackMs) else target
             t < attackMs + sustainMs || releaseMs == 0 -> target
-            fades && t < attackMs + sustainMs + releaseMs -> mix(target, background, (t - attackMs - sustainMs).toFloat() / releaseMs)
+            fades && t < attackMs + sustainMs + releaseMs -> target.mix(background, (t - attackMs - sustainMs).toFloat() / releaseMs)
             else -> background
         }
     }
@@ -59,11 +67,5 @@ class WristbandModel(private val random: Random = Random.Default) {
     private companion object {
         /** Single Color without the GST flag. */
         const val SINGLE_COLOR_SUSTAIN_MS = 384
-
-        fun mix(a: Rgb, b: Rgb, f: Float): Rgb {
-            val k = f.coerceIn(0f, 1f)
-            fun ch(x: Int, y: Int) = (x + (y - x) * k).toInt().coerceIn(0, 255)
-            return Rgb(ch(a.r, b.r), ch(a.g, b.g), ch(a.b, b.b))
-        }
     }
 }

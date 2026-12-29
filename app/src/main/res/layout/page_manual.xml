@@ -458,6 +458,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
                             android:layout_weight="1"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
                             android:text="@string/identify_firmware"/>
 
                     <Button
@@ -466,6 +468,8 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
                             android:text="@string/find_group"/>
                 </LinearLayout>
 

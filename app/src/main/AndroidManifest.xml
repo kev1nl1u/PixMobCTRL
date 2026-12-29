@@ -7,6 +7,11 @@
     <!-- Declare Consumer IR feature as optional so app installs on devices without IR -->
     <uses-feature android:name="android.hardware.consumerir" android:required="false"/>
 
+    <!-- The lights go on while the music app is in front -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
     <!-- Music apps to follow, as Android Auto does -->
     <queries>
         <intent>
@@ -26,13 +31,20 @@
         <activity
                 android:name=".MainActivity"
                 android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
-                android:exported="true">
+                android:exported="true"
+                android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
 
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+
+        <service
+                android:name=".LightsService"
+                android:exported="false"
+                android:foregroundServiceType="connectedDevice"
+                android:stopWithTask="true"/>
     </application>
 
 </manifest>

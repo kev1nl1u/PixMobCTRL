@@ -10,6 +10,16 @@ data class Rgb(val r: Int, val g: Int, val b: Int) {
 
     override fun toString() = "#%02X%02X%02X".format(r, g, b)
 
+    /** [f] of the way from this color to [other]. */
+    fun mix(other: Rgb, f: Float): Rgb {
+        val k = f.coerceIn(0f, 1f)
+        fun ch(x: Int, y: Int) = (x + (y - x) * k).toInt().coerceIn(0, 255)
+        return Rgb(ch(r, other.r), ch(g, other.g), ch(b, other.b))
+    }
+
+    /** Whether it looks about the same as [other]. */
+    fun isNear(other: Rgb) = maxOf(abs(r - other.r), abs(g - other.g), abs(b - other.b)) <= 48
+
     companion object {
         val BLACK = Rgb(0, 0, 0)
 
@@ -30,6 +40,9 @@ enum class Time(val ms: Int) {
 
     companion object {
         fun nearest(ms: Int) = entries.minBy { abs(it.ms - ms) }
+
+        /** The longest time that fits in [ms]. */
+        fun floor(ms: Long) = entries.last { it.ms <= ms.coerceAtLeast(0) }
     }
 }
 

@@ -7,25 +7,31 @@ import kotlin.math.roundToLong
  * Shows from JSON-like maps:
  * `{"title": "Yellow", "artist": "Coldplay", "bpm": 87, "cues": [{"at": "0:33.4", "type": "hold", "color": "#CCAC00", "fade": 2400}]}`.
  * Cue types: `hold`, `off`, `effect`, `flash`, or any [CommandSpec] type, sent once. `at` is
- * `m:ss.s` or seconds, fades and envelopes in ms; confetti flashes the effect's `colors` in turn. An
- * optional `program` goes out when the show starts, an optional `duration` is the song's length.
+ * `m:ss.s` or seconds, fades and envelopes in ms; an effect takes its `colors` in turn. An optional
+ * `program` goes out when the show starts, an optional `duration` is the song's length. `groups` lists the
+ * channels with a row of their own: there an `off` on a `group` gives it back to the lights for all.
  */
 object ShowSpec {
     private val WHITE = Rgb(252, 252, 252)
 
     fun fromMap(m: Map<String, Any?>): Show {
         val bpm = (m["bpm"] as Number?)?.toInt() ?: 120
+        fun rows(groups: List<Int>) = groups.filter { it in 1..31 }.distinct().sorted()
+        val listed = rows((m["groups"] as List<*>? ?: emptyList<Any>()).map { (it as Number).toInt() })
+        val cues = maps(m["cues"]).map { cue(it, bpm, listed.isNotEmpty()) }
         return Show(
             title = m["title"] as String? ?: missing("title"),
             artist = m["artist"] as String? ?: "",
-            cues = maps(m["cues"]).map { cue(it, bpm) },
+            cues = cues,
             setup = maps(m["program"]).map(CommandSpec::fromMap),
             durationMs = m["duration"]?.let(::parseTime),
+            // a channel left out of the list has a row too
+            groups = if (listed.isEmpty()) listed else rows(listed + cues.map { it.group }),
         )
     }
 
-    /** [bpm] is the show's, for effects without their own. */
-    fun cue(m: Map<String, Any?>, bpm: Int = 120): Cue {
+    /** [bpm] is the show's, for effects without their own; with [channels] an `off` on a group is an [OffCue]. */
+    fun cue(m: Map<String, Any?>, bpm: Int = 120, channels: Boolean = false): Cue {
         fun int(key: String, default: Int) = (m[key] as Number?)?.toInt() ?: default
         fun color(default: Rgb? = null) = (m["color"] as String?)?.let(Rgb::hex) ?: default ?: missing("color")
         fun time(key: String, default: Int) = Time.nearest(int(key, default))
@@ -34,7 +40,7 @@ object ShowSpec {
         val group = int("group", 0)
         return when (val type = m["type"]) {
             "hold" -> HoldCue(at, color(), int("fade", 0), group)
-            "off" -> HoldCue(at, Rgb.BLACK, int("fade", 0), group)
+            "off" -> if (channels && group != 0) OffCue(at, int("fade", 0), group) else HoldCue(at, Rgb.BLACK, int("fade", 0), group)
             "effect" -> EffectCue(at, effect(m["effect"]), color(WHITE), int("bpm", bpm), group, colors(m["colors"]))
             "flash" -> FlashCue(
                 at,
@@ -53,7 +59,8 @@ object ShowSpec {
         put("at", time(cue.atMs))
         when (cue) {
             is HoldCue -> {
-                if (cue.color == Rgb.BLACK) {
+                // on a channel an off may give it back to the lights for all
+                if (cue.color == Rgb.BLACK && cue.group == 0) {
                     put("type", "off")
                 } else {
                     put("type", "hold")
@@ -69,6 +76,11 @@ object ShowSpec {
                 put("bpm", cue.bpm)
                 if (cue.group != 0) put("group", cue.group)
                 if (cue.colors.isNotEmpty()) put("colors", cue.colors.map { it.toString() })
+            }
+            is OffCue -> {
+                put("type", "off")
+                if (cue.fadeMs != 0) put("fade", cue.fadeMs)
+                put("group", cue.group)
             }
             is FlashCue -> with(cue.flash) {
                 put("type", "flash")

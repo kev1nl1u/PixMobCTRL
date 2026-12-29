@@ -54,6 +54,40 @@
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant"/>
 
+            <Button
+                    android:id="@+id/spotifyOptionButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="start|center_vertical"
+                    android:text="@string/spotify_open_option"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_settings"/>
+
+            <TextView
+                    android:id="@+id/lightDelayLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"/>
+
+            <com.google.android.material.slider.Slider
+                    android:id="@+id/lightDelay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="50"
+                    android:valueFrom="0"
+                    android:valueTo="2000"
+                    app:labelBehavior="gone"/>
+
+            <TextView
+                    android:id="@+id/lightDelayHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"/>
+
             <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

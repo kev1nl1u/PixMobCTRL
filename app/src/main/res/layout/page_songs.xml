@@ -9,14 +9,77 @@
             android:id="@+id/songsToolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:menu="@menu/page"
-            app:title="@string/nav_songs"/>
+            app:menu="@menu/page">
 
-    <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/songList"
+        <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/songSearchField"
+                style="@style/Widget.IRSender.SearchField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+            <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/songSearch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/search_songs"
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="text|textNoSuggestions"
+                    android:maxLines="1"
+                    android:minHeight="48dp"
+                    android:paddingVertical="0dp"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"/>
+        </com.google.android.material.textfield.TextInputLayout>
+    </com.google.android.material.appbar.MaterialToolbar>
+
+    <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingBottom="16dp"/>
+            android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/songList"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingHorizontal="8dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="16dp"/>
+
+        <LinearLayout
+                android:id="@+id/noSongs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="24dp"
+                android:visibility="gone">
+
+            <TextView
+                    android:id="@+id/noSongsTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"/>
+
+            <TextView
+                    android:id="@+id/noSongsHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/no_songs_hint"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"/>
+
+            <Button
+                    android:id="@+id/songsImportButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:minHeight="48dp"
+                    android:text="@string/import_show"/>
+        </LinearLayout>
+    </FrameLayout>
 </LinearLayout>

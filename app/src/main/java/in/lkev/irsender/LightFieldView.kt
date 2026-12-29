@@ -12,34 +12,52 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.os.Build
 import android.os.SystemClock
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.View
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import `in`.lkev.pixmob.Command
 import `in`.lkev.pixmob.Rgb
+import `in`.lkev.pixmob.SingleColorExt
 import `in`.lkev.pixmob.WristbandModel
 import kotlin.random.Random
 
 /**
  * The wristband's frosted shell, lit from inside by its four LEDs: shows what a wristband shows
- * for the frames the phone sends, fading with their own envelopes.
+ * for the frames the phone sends, fading with their own envelopes. With [groups] there is a
+ * wristband for each of those channels, one above the other.
  */
 class LightFieldView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
-    /** Called when the color the wristband falls back to changes. */
-    var onStableColor: ((Rgb) -> Unit)? = null
+    /** Called when the color a wristband falls back to changes, with the lowest one's and the highest one's. */
+    var onStableColor: ((Rgb, Rgb) -> Unit)? = null
 
-    /** Bottom of the part left uncovered, where the LEDs center. */
-    var visibleBottom = 0
+    /** Channels on screen, from the top down. None: a single wristband, which hears every frame. */
+    var groups = emptyList<Int>()
         set(value) {
+            if (value == field) return
             field = value
+            bands = if (value.isEmpty()) listOf(every) else value.map(byChannel::get)
+            labels = value.map { context.getString(R.string.channel, it) }
+            contentDescription = labels.joinToString().ifEmpty { null }
+            onColors()
             invalidate()
         }
 
-    private val band = WristbandModel()
-    private var stable = Rgb.BLACK
+    private val every = WristbandModel()
+    private val byChannel = List(32) { WristbandModel() }
+    private var bands = listOf(every)
+    private var labels = emptyList<String>()
+    private var inks = emptyList<Int>()
+    private var stable = Rgb.BLACK to Rgb.BLACK
+    private var toolbarBottom = 0
+    private var titleTop = 0
+    private var panelTop = 0
+    private val dp = resources.displayMetrics.density
     private val glow = glowBitmap()
     private val glowPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val grainPaint = Paint().apply {
@@ -49,17 +67,39 @@ class LightFieldView @JvmOverloads constructor(context: Context, attrs: Attribut
         alpha = 30
     }
     private val edgePaint = Paint()
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val archivo = ResourcesCompat.getFont(context, R.font.archivo)
+        typeface = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Typeface.create(archivo, 600, false) else Typeface.create(archivo, Typeface.BOLD)
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, resources.displayMetrics)
+    }
     private val dst = RectF()
     private var glowColor = 0
 
     fun receive(commands: List<Command>) {
         val now = SystemClock.uptimeMillis()
-        commands.forEach { band.receive(it, now) }
-        if (band.background != stable) {
-            stable = band.background
-            onStableColor?.invoke(stable)
+        for (command in commands) {
+            val group = (command as? SingleColorExt)?.group ?: 0
+            every.receive(command, now)
+            byChannel.forEachIndexed { i, band -> if (group == 0 || group == i) band.receive(command, now) }
         }
+        onColors()
         postInvalidateOnAnimation()
+    }
+
+    /** What lies over the field: the LEDs keep clear of it, and the toolbar and the title each stay on one wristband. */
+    fun place(toolbarBottom: Int, titleTop: Int, panelTop: Int) {
+        this.toolbarBottom = toolbarBottom
+        this.titleTop = titleTop
+        this.panelTop = panelTop
+        invalidate()
+    }
+
+    private fun onColors() {
+        inks = bands.map { Ramp.of(it.background).onField }
+        val now = bands.last().background to bands.first().background
+        if (now == stable) return
+        stable = now
+        onStableColor?.invoke(now.first, now.second)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -73,6 +113,27 @@ class LightFieldView @JvmOverloads constructor(context: Context, attrs: Attribut
 
     override fun onDraw(canvas: Canvas) {
         val now = SystemClock.uptimeMillis()
+        if (groups.isEmpty()) {
+            drawBand(canvas, every, now, 0.42f * if (panelTop > 0) panelTop else height, width * 0.21f)
+        } else {
+            val tall = maxOf((titleTop - toolbarBottom).toFloat() / bands.size, MIN_ROW * dp)
+            bands.forEachIndexed { i, band ->
+                val top = toolbarBottom + i * tall
+                canvas.save()
+                canvas.clipRect(0f, if (i == 0) 0f else top, width.toFloat(), if (i == bands.lastIndex) height.toFloat() else top + tall)
+                drawBand(canvas, band, now, top + tall / 2, minOf(width * 0.21f, tall * 0.6f))
+                labelPaint.color = inks[i]
+                canvas.drawText(labels[i], 24 * dp, top + minOf(24 * dp, tall / 2 + labelPaint.textSize * 0.35f), labelPaint)
+                canvas.restore()
+            }
+        }
+        canvas.drawPaint(grainPaint)
+        canvas.drawPaint(edgePaint)
+        if (bands.any { it.isChanging(now) }) postInvalidateOnAnimation()
+    }
+
+    /** Its LEDs are at height [y], glowing [r] around. */
+    private fun drawBand(canvas: Canvas, band: WristbandModel, now: Long, y: Float, r: Float) {
         val c = band.colorAt(now, fades = animationsOn())
         val argb = Color.rgb(c.r, c.g, c.b)
         canvas.drawColor(argb)
@@ -84,17 +145,11 @@ class LightFieldView @JvmOverloads constructor(context: Context, attrs: Attribut
                 glowPaint.colorFilter = LightingColorFilter(hot, 0)
             }
             glowPaint.alpha = (255 * level).toInt()
-            val bottom = if (visibleBottom > 0) visibleBottom else height
-            val y = bottom * 0.42f
-            val r = width * 0.21f
             for (x in LED_X) {
                 dst.set(width * x - r, y - r, width * x + r, y + r)
                 canvas.drawBitmap(glow, null, dst, glowPaint)
             }
         }
-        canvas.drawPaint(grainPaint)
-        canvas.drawPaint(edgePaint)
-        if (band.isChanging(now)) postInvalidateOnAnimation()
     }
 
     private fun animationsOn() = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled()
@@ -102,6 +157,9 @@ class LightFieldView @JvmOverloads constructor(context: Context, attrs: Attribut
     private companion object {
         /** Four LEDs in a row, as on the X4 board firmware 0x02 drives. */
         val LED_X = floatArrayOf(0.24f, 0.413f, 0.587f, 0.76f)
+
+        /** Least height of a wristband among others, in dp. */
+        const val MIN_ROW = 28
 
         fun glowBitmap(): Bitmap {
             val size = 256

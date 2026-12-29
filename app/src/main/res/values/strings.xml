@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">IR Sender</string>
+    <string name="app_name" translatable="false">PixMobCTRL</string>
 
     <string name="nav_show">Show</string>
     <string name="nav_songs">Songs</string>
@@ -15,6 +15,7 @@
     <string name="no_song_hint">Play a song in %1$s, or pick one in Songs.</string>
     <string name="no_song_hint_free">Pick a song in Songs, then start it in your music app.</string>
     <string name="pick_song">Pick a song</string>
+    <string name="channel">Channel %1$d</string>
     <string name="no_show_for_song">No show for this song yet: pick one, or record one from Manual.</string>
     <string name="pick_show">Pick its show</string>
     <string name="pick_show_title">Show for %1$s</string>
@@ -36,6 +37,9 @@
     <string name="starting">Starting…</string>
     <string name="your_version">Your version</string>
     <string name="song_meta">%1$s, %2$s</string>
+    <string name="search_songs">Search songs</string>
+    <string name="no_songs">No show for “%1$s”</string>
+    <string name="no_songs_hint">Check the spelling, or import a show made with the editor.</string>
 
     <string name="section_color">Color</string>
     <string name="section_envelope">Envelope</string>
@@ -50,7 +54,7 @@
     <string name="sustain">Sustain</string>
     <string name="release">Release</string>
     <string name="chance">Chance</string>
-    <string name="group">Group</string>
+    <string name="group">Channel</string>
     <string name="group_hint">0 = all</string>
     <string name="flash" translatable="false">Flash</string>
     <string name="hold" translatable="false">Hold</string>
@@ -59,7 +63,7 @@
     <string name="bpm" translatable="false">%1$d BPM</string>
     <string name="stop">Stop</string>
     <string name="identify_firmware">Identify firmware</string>
-    <string name="find_group">Find group</string>
+    <string name="find_group">Find channel</string>
     <string name="stop_all">Stop everything</string>
     <string name="raw_hint">µs durations, spaces or commas</string>
     <string name="send">Send</string>
@@ -68,7 +72,7 @@
     <string name="emitter_ok">IR emitter ready, %1$s</string>
     <string name="no_emitter">This phone has no IR emitter</string>
     <string name="scan_firmware">Firmware 0x%1$02X? It lights up %2$s</string>
-    <string name="scan_group">Group %1$d: it flashes cyan if it belongs here</string>
+    <string name="scan_group">Channel %1$d: it flashes cyan if this is its channel</string>
 
     <string name="section_music">Music app</string>
     <string name="music_app_hint">App to follow</string>
@@ -78,6 +82,26 @@
     <string name="music_refused">%1$s refuses other apps: pick another one</string>
     <string name="music_idle">%1$s: nothing playing</string>
     <string name="music_playing">%1$s: %2$s</string>
+    <string name="spotify_setup">Connect Spotify</string>
+    <string name="spotify_setup_hint">In Spotify, turn on “Device broadcast status”, then play a song.</string>
+    <string name="spotify_open_option">Open the option in Spotify</string>
+    <string name="spotify_silent">Spotify is not saying what plays yet. In its settings: Playback, Listening controls, “Device broadcast status”. Then play a song.</string>
+    <string name="spotify_tap_song">Tap %1$s: the lights start by themselves</string>
+    <string name="spotify_not_opening">Spotify does not open: check that it is installed</string>
+    <string name="play_on">Play on</string>
+    <string name="this_phone">This phone</string>
+    <string name="cast_searching">Looking for Chromecasts…</string>
+    <string name="cast_none">No Chromecast on this Wi-Fi</string>
+    <string name="cast_switching">Symfonium is moving to %1$s: it can take a few seconds</string>
+    <string name="cast_local">Symfonium is coming back to this phone</string>
+    <string name="cast_delay_title">Light delay on a Chromecast</string>
+    <string name="cast_delay">Light delay on a Chromecast: %1$d ms</string>
+    <string name="cast_delay_hint">While the song plays on a Chromecast, the lights wait this long. Raise it if they come before the music.</string>
+    <string name="light_delay_title">Light delay</string>
+    <string name="light_delay">Light delay: %1$d ms</string>
+    <string name="light_delay_hint">The lights wait this long. Raise it if they come before the music, as with Bluetooth speakers and headphones.</string>
+    <string name="lights_channel">Lights in the background</string>
+    <string name="lights_follow">The lights follow %1$s</string>
     <string name="section_shows">Shows</string>
     <string name="import_show">Import a show</string>
     <string name="share_show">Share a show</string>
