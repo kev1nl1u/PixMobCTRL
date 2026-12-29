@@ -28,17 +28,19 @@ import {
   MAX_COLORS,
   PRESETS,
   TIMES,
-  confettiColors,
   fadeOutOf,
   formatClock,
   formatSeconds,
   formatTime,
+  groupName,
   laneOf,
+  oneColor,
   parseAt,
+  shownColors,
   snapColor,
 } from './model'
 import { type RGB, colorAt, hue } from './preview'
-import { getState, setState, subscribe, useStore } from './store'
+import { activeGroup, getState, setState, subscribe, useStore } from './store'
 
 /* ---------- the wristband preview ---------- */
 
@@ -104,13 +106,15 @@ export function Stage() {
   const time = useStore((s) => s.time)
   const length = useStore((s) => s.project.meta.durationMs)
 
+  const channel = useStore((s) => (s.advanced && s.project.groups.length ? groupName(activeGroup(s)) : ''))
+
   useEffect(() => {
     let frame = 0
     let live = ''
     const draw = () => {
       const s = getState()
       const clips = [...s.project.clips].sort((a, b) => a.start - b.start)
-      const color = colorAt(clips, s.playing ? nowMs() : s.time)
+      const color = colorAt(clips, s.playing ? nowMs() : s.time, activeGroup(s))
       drawShell(canvas.current!, color)
       // the dock takes a tint of the light while the song plays
       const tint = `rgb(${color.map(Math.round).join(',')})`
@@ -139,6 +143,7 @@ export function Stage() {
       <canvas ref={canvas} role="img" aria-label="Il colore che il braccialetto mostra al cursore" />
       <div className="stage-time num">
         <span>{formatTime(time)}</span>
+        {channel && <span>{channel}</span>}
         <span>{length ? formatClock(length) : ''}</span>
       </div>
     </section>
@@ -168,6 +173,18 @@ export function Dock() {
   const [bpmText, setBpmText] = useState(String(bpm))
   const [tempo, setTempo] = useState(false)
   const tempoRef = useRef<HTMLDivElement>(null)
+  const dock = useRef<HTMLElement>(null)
+  // the lanes and the toasts keep above it, however many rows it wraps to
+  useLayoutEffect(() => {
+    const el = dock.current!
+    const observer = new ResizeObserver(() => {
+      const dockRoom = el.offsetHeight + 32
+      el.parentElement!.style.setProperty('--dock-room', `${dockRoom}px`)
+      setState({ dockRoom })
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
   useEffect(() => setBpmText(String(bpm)), [bpm])
   useEffect(() => {
     if (!tempo) return
@@ -186,7 +203,7 @@ export function Dock() {
     setState((s) => {
       const zoomTo = Math.min(800, Math.max(4, s.zoom * factor))
       const playhead = s.playing ? nowMs() : s.time
-      const width = window.innerWidth
+      const width = document.querySelector('.timeline')?.clientWidth ?? window.innerWidth
       return { zoom: zoomTo, scroll: Math.max(0, playhead - (width / 2) * (1000 / zoomTo)) }
     })
   const tap = () => {
@@ -198,7 +215,7 @@ export function Dock() {
   }
 
   return (
-    <section className={`float dock${playing ? ' playing' : ''}`} aria-label="Riproduzione e strumenti">
+    <section ref={dock} className={`float dock${playing ? ' playing' : ''}`} aria-label="Riproduzione e strumenti">
       <div className="dock-section">
         <button className="play" onClick={togglePlay} disabled={!hasSong} aria-label={playing ? 'Pausa' : 'Riproduci'} title="Riproduci o pausa (Spazio)">
           <Icon name={playing ? 'pauseFill' : 'playArrowFill'} size={26} />
@@ -254,7 +271,7 @@ export function Dock() {
           </select>
         )}
       </div>
-      <div className="dock-divider" />
+      <div className="dock-divider dock-break" />
       <div className="swatches" role="group" aria-label="Colore">
         {PRESETS.map((c, i) => (
           <button
@@ -292,6 +309,7 @@ const KIND_LABEL: Record<ClipKind, string> = { hold: 'Luce', effect: 'Effetto', 
 export function Inspector() {
   const selection = useStore((s) => s.selection)
   const clips = useStore((s) => s.project.clips)
+  const groups = useStore((s) => (s.advanced ? s.project.groups : null))
   const chosen = clips.filter((c) => selection.includes(c.id))
   if (!chosen.length) return null
   const first = chosen[0]
@@ -301,7 +319,7 @@ export function Inspector() {
   const one = kinds.size === 1 ? first.kind : null
   const allLights = chosen.every((c) => laneOf(c) === 'lights')
   const outs = chosen.map(fadeOutOf)
-  const confetti = one === 'effect' && chosen.every((c) => c.effect === 'confetti')
+  const turns = one === 'effect' && same('effect')
 
   return (
     <section className="float inspector" aria-label="Proprietà della selezione">
@@ -316,7 +334,7 @@ export function Inspector() {
         </button>
       </div>
       <div className="fields">
-        {confetti ? (
+        {turns ? (
           <ColorsField clips={chosen} />
         ) : (
           <div className="field">
@@ -380,24 +398,53 @@ export function Inspector() {
         )}
         {one !== 'flash' && chosen.length === 1 && (
           <>
-            <TimeField label="Inizio" className={confetti ? undefined : 'rs3 rs4'} value={first.start} onChange={(v) => updateClips(ids, { start: Math.max(0, v) })} />
+            <TimeField label="Inizio" className={turns ? undefined : 'rs3 rs4'} value={first.start} onChange={(v) => updateClips(ids, { start: Math.max(0, v) })} />
             <TimeField label="Durata" value={first.duration} seconds onChange={(v) => updateClips(ids, { duration: Math.max(50, v) })} />
           </>
         )}
         {one === 'effect' && <NumberField label="BPM dell'effetto" value={same('bpm') ? first.bpm : -1} min={20} max={400} onChange={(v) => updateClips(ids, { bpm: v })} />}
-        <NumberField label="Gruppo (0 = tutti)" className={one === 'flash' ? 'rs3' : undefined} value={same('group') ? first.group : -1} min={0} max={31} onChange={(v) => updateClips(ids, { group: v })} />
+        {groups && groups.length > 0 && (
+          <div className={fieldClass(one === 'flash' ? 'rs3' : undefined)}>
+            <label htmlFor="channel">Canale</label>
+            <select
+              id="channel"
+              value={same('group') ? first.group : ''}
+              onChange={(e) => {
+                const group = Number(e.target.value)
+                updateClips(ids, { group })
+                setState({ group })
+              }}
+            >
+              {!same('group') && <option value="">Vari</option>}
+              {[0, ...groups].map((g) => (
+                <option key={g} value={g}>{groupName(g)}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
     </section>
   )
 }
 
-/** Confetti's colors, flashed in turn: click one to change it. */
+/** What the rainbow, fire and confetti show without colors. */
+const OWN_COLORS: Partial<Record<EffectName, string>> = {
+  rainbow: 'tutto l\'arcobaleno',
+  fire: 'rosso e arancio a caso',
+  confetti: 'colori a caso',
+}
+
+/** The colors an effect takes in turn: click one to change it. Effects with a color of their own keep at least one. */
 function ColorsField({ clips }: { clips: Clip[] }) {
   const [adding, setAdding] = useState(false)
-  const lists = clips.map(confettiColors)
+  const effect = clips[0].effect
+  const lists = clips.map(shownColors)
   const list = lists[0]
   const mixed = lists.some((l) => l.join() !== list.join())
-  const set = (colors: string[]) => updateClips(clips.map((c) => c.id), { colors })
+  const keeps = oneColor(effect) || effect === 'police'
+  // one color is the effect's own
+  const set = (colors: string[]) =>
+    updateClips(clips.map((c) => c.id), oneColor(effect) ? { color: colors[0], colors: colors.length > 1 ? colors : [] } : { colors })
   const open = adding && list.length < MAX_COLORS
   return (
     <div
@@ -421,9 +468,11 @@ function ColorsField({ clips }: { clips: Clip[] }) {
                 aria-label={`Colore ${i + 1}, ${c}: cambialo`}
               />
             </span>
-            <button className="chip-remove" onClick={() => set(list.filter((_, j) => j !== i))} aria-label={`Togli il colore ${i + 1}, ${c}`} title="Togli">
-              <Icon name="close" size={12} />
-            </button>
+            {(!keeps || list.length > 1) && (
+              <button className="chip-remove" onClick={() => set(list.filter((_, j) => j !== i))} aria-label={`Togli il colore ${i + 1}, ${c}`} title="Togli">
+                <Icon name="close" size={12} />
+              </button>
+            )}
           </span>
         ))}
         {list.length < MAX_COLORS && (
@@ -431,7 +480,7 @@ function ColorsField({ clips }: { clips: Clip[] }) {
             <Icon name="add" size={16} />
           </button>
         )}
-        {!list.length && <span className="color-list-note">Nessuno: colori a caso</span>}
+        {!list.length && <span className="color-list-note">Nessuno: {OWN_COLORS[effect]}</span>}
       </div>
       {open && (
         <div className="swatches color-add" role="group" aria-label="Colori da aggiungere">
@@ -517,21 +566,22 @@ function drawMacro(el: HTMLCanvasElement, clips: Clip[], length: number) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.fillStyle = '#121211'
   ctx.fillRect(0, 0, w, h)
+  // a strip for each channel it has
+  const groups = [...new Set(clips.map((c) => c.group ?? 0))].sort((a, b) => a - b)
+  const sh = h / Math.max(1, groups.length)
   for (const c of clips) {
     const x = (c.start / length) * w
+    const y = groups.indexOf(c.group ?? 0) * sh
     const cw = Math.max(2, (c.duration / length) * w)
     if (c.kind === 'effect') {
       for (let i = 0, sx = x; sx < x + cw; sx += 4, i++) {
         const [r, g, b] = c.effect === 'rainbow' ? hue(i * 30) : [0, 0, 0]
         ctx.fillStyle = c.effect === 'rainbow' ? `rgb(${r},${g},${b})` : c.color
-        ctx.fillRect(sx, 0, 2, h)
+        ctx.fillRect(sx, y, 2, sh)
       }
-    } else if (c.kind === 'hold') {
-      ctx.fillStyle = c.color
-      ctx.fillRect(x, 0, cw, h)
     } else {
       ctx.fillStyle = c.color
-      ctx.fillRect(x, 0, 2, h)
+      ctx.fillRect(x, y, c.kind === 'hold' ? cw : 2, sh)
     }
   }
 }

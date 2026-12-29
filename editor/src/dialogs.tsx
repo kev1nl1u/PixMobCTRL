@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'rea
 import { loadNavidrome, saveMacro } from './actions'
 import { type NavidromeLogin, type NavidromeSong, coverUrl, forgetLogin, login, savedLogin, search } from './audio'
 import { Icon } from './Icon'
+import { KEYS } from './keys'
 import { formatClock } from './model'
 import { setState, useStore } from './store'
 
@@ -183,24 +184,6 @@ export function MacroDialog() {
   )
 }
 
-const KEYS: [string, string][] = [
-  ['Spazio', 'Riproduci o metti in pausa'],
-  ['Tieni premuto 1-9', 'Mentre suona: luce del colore 1-9 finché tieni premuto'],
-  ['1-9', 'A canzone ferma: scegli il colore (e colora la selezione)'],
-  ['F', 'Flash al cursore'],
-  ['H, E', 'Luce o effetto al cursore'],
-  ['Trascina', 'Seleziona un pezzo di sequenza'],
-  ['Doppio clic', 'Aggiungi una luce o un flash'],
-  ['Tasto destro', 'Menu: salva macro, copia, incolla, inserisci macro'],
-  ['M', 'Salva la selezione come macro'],
-  ['Ctrl C, X, V, D', 'Copia, taglia, incolla al cursore, duplica dopo'],
-  ['Canc', 'Elimina la selezione'],
-  ['Ctrl Z, Ctrl Y', 'Annulla, ripeti'],
-  ['← →', 'Cursore indietro o avanti di un battito (Maiusc: una battuta)'],
-  ['Alt mentre trascini', 'Senza aggancio a battiti e bordi'],
-  ['Ctrl + rotella', 'Zoom; la rotella da sola scorre'],
-  ['+ −', 'Zoom'],
-]
 
 export function HelpDialog() {
   const open = useStore((s) => s.dialog === 'help')

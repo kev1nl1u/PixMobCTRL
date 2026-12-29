@@ -23,7 +23,7 @@ import { HelpDialog, MacroDialog, NavidromeDialog } from './dialogs'
 import { Icon } from './Icon'
 import { PRESETS, emptyProject } from './model'
 import { ContextMenu, Dock, Inspector, Macros, Stage, Toast } from './panels'
-import { commit, getState, redo, setState, undo, useStore } from './store'
+import { activeGroup, commit, getState, redo, setAdvanced, setState, shownGroups, undo, useStore } from './store'
 import { Timeline, liveLight, setLiveLight } from './Timeline'
 
 const playhead = () => (getState().playing ? nowMs() : getState().time)
@@ -103,6 +103,11 @@ export function App() {
         const beat = 60000 / (s.project.bpm || 120)
         const step = (e.shiftKey ? 4 : 1) * beat * (key === 'arrowleft' ? -1 : 1)
         seek(playhead() + step)
+      } else if ((key === 'arrowup' || key === 'arrowdown') && s.advanced) {
+        e.preventDefault()
+        const groups = shownGroups(s)
+        const group = groups[groups.indexOf(activeGroup(s)) + (key === 'arrowup' ? -1 : 1)]
+        if (group !== undefined) setState({ group })
       } else if (key === 'home') {
         seek(0)
       } else if (key === 'end') {
@@ -161,6 +166,7 @@ export function App() {
           </>
         )}
         <ContextMenu />
+        <Toast />
       </main>
       <input ref={audioInput} type="file" accept="audio/*,.flac,.mp3,.m4a,.ogg,.opus,.wav" hidden onChange={(e) => {
         const file = e.target.files?.[0]
@@ -175,7 +181,6 @@ export function App() {
       <NavidromeDialog />
       <MacroDialog />
       <HelpDialog />
-      <Toast />
     </div>
   )
 }
@@ -183,6 +188,7 @@ export function App() {
 function TopBar({ onAudio, onShow }: { onAudio: () => void; onShow: () => void }) {
   const meta = useStore((s) => s.project.meta)
   const hasWork = useStore((s) => s.song !== null || s.project.clips.length > 0)
+  const advanced = useStore((s) => s.advanced)
   const [more, setMore] = useState(false)
   const moreRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -203,7 +209,7 @@ function TopBar({ onAudio, onShow }: { onAudio: () => void; onShow: () => void }
             className="title-input"
             value={meta.title}
             placeholder="Titolo"
-            aria-label="Titolo della canzone, come lo mostra Symfonium"
+            aria-label="Titolo della canzone, come lo mostra l’app musicale"
             onChange={(e) => setMeta({ title: e.target.value })}
           />
           <input
@@ -218,6 +224,11 @@ function TopBar({ onAudio, onShow }: { onAudio: () => void; onShow: () => void }
         <div className="brand">Editor show PixMob</div>
       )}
       <div className="spacer" />
+      {hasWork && (
+        <button className="btn quiet" aria-pressed={advanced} onClick={() => setAdvanced(!advanced)} aria-label="Avanzata" title="Modalità avanzata: luci diverse per ogni canale dei braccialetti">
+          <Icon name="tune" size={18} /> <span className="label">Avanzata</span>
+        </button>
+      )}
       <button className="btn quiet" onClick={onAudio} aria-label="Apri canzone" title="Apri una canzone dal computer">
         <Icon name="folderOpen" size={18} /> <span className="label">Apri canzone</span>
       </button>
@@ -247,11 +258,14 @@ function TopBar({ onAudio, onShow }: { onAudio: () => void; onShow: () => void }
             <button role="menuitem" onClick={() => { setMore(false); redo() }}>
               <Icon name="redo" /> Ripeti <kbd>Ctrl Y</kbd>
             </button>
+            <a role="menuitem" href="guida.html" target="_blank" rel="noopener" onClick={() => setMore(false)}>
+              <Icon name="help" /> Guida
+            </a>
             <button role="menuitem" onClick={() => { setMore(false); setState({ dialog: 'help' }) }}>
               <Icon name="keyboard" /> Scorciatoie <kbd>?</kbd>
             </button>
             <hr />
-            <button role="menuitem" disabled={!hasWork} onClick={() => { setMore(false); commit((p) => ({ ...emptyProject(), meta: p.meta, bpm: p.bpm, beatOffset: p.beatOffset }), { selection: [], range: null }) }}>
+            <button role="menuitem" disabled={!hasWork} onClick={() => { setMore(false); commit((p) => ({ ...emptyProject(), meta: p.meta, bpm: p.bpm, beatOffset: p.beatOffset, groups: p.groups }), { selection: [], range: null }) }}>
               <Icon name="delete" /> Svuota la sequenza
             </button>
           </div>

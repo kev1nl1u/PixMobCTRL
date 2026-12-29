@@ -1,11 +1,13 @@
 // Editor state: the project with undo history, selection, tools, the song and the macro library.
 import { useSyncExternalStore } from 'react'
 import type { Waveform } from './audio'
-import { type Clip, type ClipKind, type EffectName, type Macro, type Project, emptyProject } from './model'
+import { type Clip, type ClipKind, type EffectName, type Macro, type Project, emptyProject, withGroups } from './model'
 
 export interface Range {
   start: number
   end: number
+  /** the rows it crosses */
+  groups: number[]
 }
 
 export interface Song {
@@ -28,6 +30,10 @@ export interface State {
   future: Project[]
   selection: string[]
   range: Range | null
+  /** a row for each channel, besides the one for all */
+  advanced: boolean
+  /** the row last used, see [activeGroup] */
+  group: number
   tool: ClipKind
   color: string
   effect: EffectName
@@ -36,6 +42,8 @@ export interface State {
   zoom: number
   /** ms at the left edge of the timeline */
   scroll: number
+  /** px the dock takes at the bottom of the timeline */
+  dockRoom: number
   playing: boolean
   /** ms, refreshed a few times a second for the readouts */
   time: number
@@ -48,6 +56,7 @@ export interface State {
 }
 
 const MACROS_KEY = 'pixmob.macros'
+const ADVANCED_KEY = 'pixmob.advanced'
 const HISTORY = 200
 
 function loadMacros(): Macro[] {
@@ -58,18 +67,29 @@ function loadMacros(): Macro[] {
   }
 }
 
+function loadAdvanced(): boolean {
+  try {
+    return localStorage.getItem(ADVANCED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 let state: State = {
   project: emptyProject(),
   past: [],
   future: [],
   selection: [],
   range: null,
+  advanced: loadAdvanced(),
+  group: 0,
   tool: 'hold',
   color: '#FC0000',
   effect: 'rainbow',
   song: null,
   zoom: 60,
   scroll: 0,
+  dockRoom: 96,
   playing: false,
   time: 0,
   rate: 1,
@@ -103,6 +123,22 @@ export function subscribe(listener: () => void) {
 }
 
 export const useStore = <T,>(select: (s: State) => T): T => useSyncExternalStore(subscribe, () => select(state))
+
+/** The channel new lights go on: the row in use, 0 = all. */
+export const activeGroup = (s: State) => (s.advanced && s.project.groups.includes(s.group) ? s.group : 0)
+
+/** The rows on screen, top to bottom. */
+export const shownGroups = (s: State) => (s.advanced ? [0, ...s.project.groups] : [0])
+
+/** Shows or hides the channels' rows, and remembers the choice. */
+export function setAdvanced(advanced: boolean) {
+  setState({ advanced, selection: [], range: null })
+  try {
+    localStorage.setItem(ADVANCED_KEY, advanced ? '1' : '0')
+  } catch {
+    // for this visit only
+  }
+}
 
 /** A change to the project that undo can take back. */
 export function commit(change: (p: Project) => Project, extra: Partial<State> = {}) {
@@ -163,7 +199,7 @@ function autosave() {
 export function savedProject(key: string): Project | null {
   try {
     const raw = localStorage.getItem(projectKey(key))
-    return raw ? (JSON.parse(raw) as Project) : null
+    return raw ? withGroups(JSON.parse(raw) as Project) : null
   } catch {
     return null
   }

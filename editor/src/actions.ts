@@ -5,20 +5,24 @@ import {
   type ClipKind,
   type Macro,
   type Project,
+  MAX_GROUPS,
   cut,
   emptyProject,
   end,
   fileName,
+  freeGroup,
   fromShow,
   laneOf,
   makeClip,
   newId,
+  oneColor,
   place,
   snapColor,
   stamp,
   toShow,
+  withGroups,
 } from './model'
-import { commit, getState, savedProject, setState, toast } from './store'
+import { activeGroup, commit, getState, savedProject, setState, shownGroups, toast } from './store'
 
 export const audio = new Audio()
 audio.preload = 'auto'
@@ -77,6 +81,8 @@ function openSong(url: string, key: string, source: 'file' | 'navidrome', meta: 
     future: [],
     selection: [],
     range: null,
+    group: 0,
+    advanced: current.advanced || project.groups.length > 0,
     scroll: 0,
     time: 0,
   })
@@ -143,14 +149,14 @@ function importShowText(text: string) {
       artist: project.meta.artist || current.meta.artist,
       durationMs: getState().song ? current.meta.durationMs || project.meta.durationMs : project.meta.durationMs,
     },
-  }), { selection: [], range: null })
+  }), { selection: [], range: null, group: 0, advanced: getState().advanced || project.groups.length > 0 })
   toast(skipped ? `Show importato, ${skipped} comandi speciali tralasciati` : 'Show importato')
 }
 
 export function showJson(): string | null {
   const p = getState().project
   if (!p.meta.title.trim() || !p.meta.artist.trim()) {
-    toast('Scrivi titolo e artista come li mostra Symfonium: l\'app li usa per trovare lo show', 'error')
+    toast('Scrivi titolo e artista come li mostra l\'app musicale: PixMobCTRL li usa per trovare lo show', 'error')
     document.getElementById('song-title')?.focus()
     return null
   }
@@ -195,7 +201,7 @@ export function setBpm(bpm: number, beatOffset = getState().project.beatOffset) 
 export function addClip(kind: ClipKind, at: number, opts: Partial<Clip> = {}) {
   const s = getState()
   const length = opts.duration ?? Math.round((60000 / s.project.bpm) * 4)
-  const clip = makeClip(kind, at, opts.color ?? s.color, { effect: s.effect, bpm: s.project.bpm, duration: length, ...opts })
+  const clip = makeClip(kind, at, opts.color ?? s.color, { effect: s.effect, bpm: s.project.bpm, duration: length, group: activeGroup(s), ...opts })
   commit((p) => ({ ...p, clips: place(p.clips, [clip]) }), { selection: [clip.id], range: null })
   return clip
 }
@@ -215,7 +221,11 @@ export function deleteSelection() {
 /** The span to copy or save: the dragged range, else the selected clips. */
 function passage(): { start: number; stop: number; clips: Clip[] } | null {
   const s = getState()
-  if (s.range && s.range.end - s.range.start > 10) return { start: s.range.start, stop: s.range.end, clips: cut(s.project.clips, s.range.start, s.range.end) }
+  const { range } = s
+  if (range && range.end - range.start > 10) {
+    const rows = s.project.clips.filter((c) => range.groups.includes(c.group))
+    return { start: range.start, stop: range.end, clips: cut(rows, range.start, range.end) }
+  }
   const clips = selected()
   if (!clips.length) return null
   const start = Math.min(...clips.map((c) => c.start))
@@ -234,38 +244,49 @@ export function cutSelection() {
   const s = getState()
   if (!copySelection()) return
   if (s.range) {
-    const { start, end: stop } = s.range
-    commit((p) => ({ ...p, clips: removeSpan(p.clips, start, stop) }), { selection: [] })
+    const { start, end: stop, groups } = s.range
+    commit((p) => ({ ...p, clips: removeSpan(p.clips, start, stop, groups) }), { selection: [] })
   } else {
     deleteSelection()
   }
 }
 
-/** What remains of [clips] once [start, stop] is cleared. */
-function removeSpan(clips: Clip[], start: number, stop: number): Clip[] {
-  const gap = makeClip('hold', start, '#000000', { duration: stop - start })
-  return place(clips, [gap]).filter((c) => c.id !== gap.id && !(c.kind === 'flash' && c.start >= start && c.start < stop))
+/** What remains of [clips] once [start, stop] is cleared on the rows [groups]. */
+function removeSpan(clips: Clip[], start: number, stop: number, groups: number[]): Clip[] {
+  const gaps = groups.map((group) => makeClip('hold', start, '#000000', { duration: stop - start, group }))
+  const ids = new Set(gaps.map((c) => c.id))
+  return place(clips, gaps).filter((c) => !ids.has(c.id) && !(c.kind === 'flash' && groups.includes(c.group) && c.start >= start && c.start < stop))
+}
+
+/** [clips] at [at]: the ones of a single channel go on the row in use, mixed ones keep theirs. */
+function onRow(clips: Clip[], at: number): Clip[] {
+  const one = new Set(clips.map((c) => c.group ?? 0)).size === 1
+  const group = activeGroup(getState())
+  return stamp(clips, Math.round(at)).map((c) => ({ ...c, group: one ? group : c.group ?? 0 }))
+}
+
+/** Lays [placed] down and selects it, with a row for each of its channels. */
+function lay(placed: Clip[]) {
+  commit((p) => withGroups({ ...p, clips: place(p.clips, placed) }), {
+    selection: placed.map((c) => c.id),
+    range: null,
+    advanced: getState().advanced || placed.some((c) => c.group > 0),
+  })
 }
 
 export function paste(at: number) {
   const { clipboard } = getState()
-  if (!clipboard.length) return
-  const placed = stamp(clipboard, Math.round(at))
-  commit((p) => ({ ...p, clips: place(p.clips, placed) }), { selection: placed.map((c) => c.id), range: null })
+  if (clipboard.length) lay(onRow(clipboard, at))
 }
 
 export function duplicateSelection() {
   const p = passage()
-  if (!p) return
-  const placed = stamp(p.clips, p.stop)
-  commit((pr) => ({ ...pr, clips: place(pr.clips, placed) }), { selection: placed.map((c) => c.id), range: null })
+  if (p) lay(stamp(p.clips, p.stop))
 }
 
 export function recolorSelection(color: string) {
-  const ids = new Set(getState().selection)
-  if (!ids.size) return
-  const c = snapColor(color)
-  commit((p) => ({ ...p, clips: p.clips.map((x) => (ids.has(x.id) ? { ...x, color: c } : x)) }))
+  const ids = getState().selection
+  if (ids.length) updateClips(ids, { color })
 }
 
 export function updateClips(ids: string[], patch: Partial<Clip>) {
@@ -275,6 +296,8 @@ export function updateClips(ids: string[], patch: Partial<Clip>) {
       if (!set.has(c.id)) return c
       const next = { ...c, ...patch, ...(patch.color ? { color: snapColor(patch.color) } : {}) }
       if (next.kind === 'flash') next.duration = next.attack + next.sustain + next.release
+      // one color replaces the list of an effect that shows its color
+      if (patch.color && !patch.colors && next.kind === 'effect' && oneColor(next.effect)) next.colors = []
       return next
     })
     // a light that grew or moved still overwrites its neighbours
@@ -297,8 +320,7 @@ export function saveMacro(name: string) {
 
 /** An independent copy of [macro] at [at]. */
 export function insertMacro(macro: Macro, at: number) {
-  const placed = stamp(macro.clips, Math.round(at))
-  commit((p) => ({ ...p, clips: place(p.clips, placed) }), { selection: placed.map((c) => c.id), range: null })
+  lay(onRow(macro.clips, at))
 }
 
 export function deleteMacro(id: string) {
@@ -311,7 +333,32 @@ export function renameMacro(id: string, name: string) {
 }
 
 export function selectAll() {
-  setState((s) => ({ selection: s.project.clips.map((c) => c.id), range: null }))
+  setState((s) => ({ selection: s.project.clips.filter((c) => shownGroups(s).includes(c.group)).map((c) => c.id), range: null }))
+}
+
+/** A row for the first channel without one. */
+export function addGroup() {
+  const { groups } = getState().project
+  const group = freeGroup(groups)
+  if (group === undefined || groups.length >= MAX_GROUPS) return
+  commit((p) => ({ ...p, groups: [...p.groups, group].sort((a, b) => a - b) }), { group, selection: [], range: null })
+}
+
+/** Takes the row of [group] away, with its lights and flashes. */
+export function removeGroup(group: number) {
+  const lost = getState().project.clips.some((c) => c.group === group)
+  commit((p) => ({ ...p, groups: p.groups.filter((g) => g !== group), clips: p.clips.filter((c) => c.group !== group) }), { group: 0, selection: [], range: null })
+  if (lost) toast(`Canale ${group} tolto con le sue luci: Ctrl Z lo riporta`)
+}
+
+/** Moves the row of channel [from], with all it holds, to channel [to]. */
+export function renumberGroup(from: number, to: number) {
+  if (getState().project.groups.includes(to)) return
+  commit((p) => ({
+    ...p,
+    groups: p.groups.map((g) => (g === from ? to : g)).sort((a, b) => a - b),
+    clips: p.clips.map((c) => (c.group === from ? { ...c, group: to } : c)),
+  }), { group: to, range: null })
 }
 
 export function clearSelection() {

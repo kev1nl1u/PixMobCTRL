@@ -1,0 +1,56 @@
+/* One dark scheme, as in the app: lights are judged the way the wristband shows them in a dim room. Shared by the editor and its guide. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  /* unlit wristband plastic */
+  --shell: #121211;
+  --shell-low: #171715;
+  --shell-container: #1c1b19;
+  --shell-high: #262522;
+  --shell-highest: #302f2b;
+  --ink: #eceae3;
+  --ink-muted: #b9b6ac;
+  --ink-faint: #8d8a81;
+  --outline: #706d64;
+  --outline-soft: #3b3934;
+  /* LED white: the interface's only accent; color belongs to the show */
+  --led: #f5f2e7;
+  --on-led: #1c1b17;
+  --error: #ffb4a6;
+
+  --radius-panel: 20px;
+  --radius-field: 10px;
+  --shadow-float: 0 14px 36px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.35);
+  --font: 'Archivo', system-ui, sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* layers */
+  --z-float: 10;
+  --z-popover: 20;
+  --z-toast: 25;
+  --z-menu: 30;
+  /* the light at the playhead, set by the preview */
+  --live: #000000;
+
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--shell);
+}
+
+::selection {
+  background: rgb(245 242 231 / 0.28);
+}
+
+:focus-visible {
+  outline: 2px solid var(--led);
+  outline-offset: 2px;
+}

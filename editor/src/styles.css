@@ -1,50 +1,4 @@
-/* One dark scheme, as in the app: lights are judged the way the wristband shows them in a dim room. */
-@font-face {
-  font-family: 'Archivo';
-  src: url('/fonts/archivo-variable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  font-display: swap;
-}
-
-:root {
-  color-scheme: dark;
-  /* unlit wristband plastic */
-  --shell: #121211;
-  --shell-low: #171715;
-  --shell-container: #1c1b19;
-  --shell-high: #262522;
-  --shell-highest: #302f2b;
-  --ink: #eceae3;
-  --ink-muted: #b9b6ac;
-  --ink-faint: #8d8a81;
-  --outline: #706d64;
-  --outline-soft: #3b3934;
-  /* LED white: the interface's only accent; color belongs to the show */
-  --led: #f5f2e7;
-  --on-led: #1c1b17;
-  --error: #ffb4a6;
-
-  --radius-panel: 20px;
-  --radius-field: 10px;
-  --shadow-float: 0 14px 36px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.35);
-  --font: 'Archivo', system-ui, sans-serif;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-
-  /* layers */
-  --z-float: 10;
-  --z-popover: 20;
-  --z-toast: 25;
-  --z-menu: 30;
-  /* the light at the playhead, set by the preview */
-  --live: #000000;
-
-  font-family: var(--font);
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--ink);
-  background: var(--shell);
-}
+@import './tokens.css';
 
 * {
   box-sizing: border-box;
@@ -62,20 +16,11 @@ body {
   overflow: hidden;
 }
 
-::selection {
-  background: rgb(245 242 231 / 0.28);
-}
-
 button,
 input,
 select {
   font: inherit;
   color: inherit;
-}
-
-:focus-visible {
-  outline: 2px solid var(--led);
-  outline-offset: 2px;
 }
 
 .icon {
@@ -144,6 +89,16 @@ select {
   width: 18ch;
 }
 
+@supports (field-sizing: content) {
+  .title-input,
+  .artist-input {
+    field-sizing: content;
+    width: auto;
+    min-width: 6ch;
+    max-width: 22ch;
+  }
+}
+
 .title-input:hover,
 .artist-input:hover {
   border-color: var(--outline-soft);
@@ -165,7 +120,12 @@ select {
   flex: 1;
 }
 
+.song-fields + .spacer {
+  display: none;
+}
+
 .workspace {
+  --heads: 136px;
   position: relative;
   min-height: 0;
   overflow: hidden;
@@ -222,6 +182,11 @@ select {
 
 .btn.quiet:hover {
   background: var(--shell-high);
+}
+
+.btn.quiet[aria-pressed='true'] {
+  background: var(--shell-highest);
+  border-color: var(--outline);
 }
 
 .icon-btn {
@@ -871,6 +836,156 @@ select {
   touch-action: none;
 }
 
+/* advanced mode: the channels' names beside their rows */
+.timeline.beside {
+  left: var(--heads);
+  width: calc(100% - var(--heads));
+}
+
+.heads {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--heads);
+  height: calc(var(--lanes-top, 340px) + var(--row-height, 96px) * var(--rows));
+  border-right: 1px solid var(--outline-soft);
+}
+
+.heads-rows {
+  position: absolute;
+  top: var(--lanes-top, 340px);
+  left: 0;
+  width: 100%;
+}
+
+.heads ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  height: var(--row-height, 96px);
+  padding-right: 6px;
+  border-top: 1px solid var(--outline-soft);
+}
+
+.head.active {
+  background: var(--shell-container);
+}
+
+.head-name {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.head-name:hover,
+.head.active .head-name {
+  color: var(--ink);
+}
+
+.head-name:focus-visible {
+  outline-offset: -2px;
+}
+
+/* what a wristband on the channel shows at the cursor */
+.led {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #000;
+  box-shadow: 0 0 0 1px var(--outline);
+}
+
+.head-btn {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 160ms var(--ease), background 160ms var(--ease);
+}
+
+.head:hover .head-btn,
+.head:focus-within .head-btn,
+.head.active .head-btn {
+  opacity: 1;
+}
+
+.head-btn:hover {
+  background: var(--shell-highest);
+  color: var(--ink);
+}
+
+.head-btn:has(select:focus-visible) {
+  outline: 2px solid var(--led);
+}
+
+.head-btn select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100vw - 16px);
+  height: 30px;
+  padding-left: 8px;
+  pointer-events: none;
+}
+
+.add-row .chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px 0 6px;
+  font-size: 12px;
+  pointer-events: auto;
+}
+
+.chip-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.add-row p {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* menus */
 .menu {
   position: fixed;
@@ -883,7 +998,8 @@ select {
   box-shadow: var(--shadow-float);
 }
 
-.menu button {
+.menu button,
+.menu a {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -897,8 +1013,15 @@ select {
   cursor: pointer;
 }
 
+.menu a {
+  color: inherit;
+  text-decoration: none;
+}
+
 .menu button:hover,
-.menu button:focus-visible {
+.menu button:focus-visible,
+.menu a:hover,
+.menu a:focus-visible {
   background: var(--shell-highest);
   outline: none;
 }
@@ -1058,9 +1181,9 @@ kbd.key {
 
 /* toast */
 .toast {
-  position: fixed;
+  position: absolute;
   left: 50%;
-  bottom: 96px;
+  bottom: var(--dock-room, 96px);
   pointer-events: none;
   transform: translateX(-50%);
   width: max-content;
@@ -1098,7 +1221,22 @@ kbd.key {
   }
 }
 
-@media (max-width: 1100px) {
+/* the dock takes two rows, colors on the second; the effect's list makes it wider */
+@media (max-width: 1240px) {
+  .dock-break {
+    flex-basis: 100%;
+    height: 0;
+  }
+}
+
+@media (max-width: 1340px) {
+  .dock:has(.select) .dock-break {
+    flex-basis: 100%;
+    height: 0;
+  }
+}
+
+@media (max-width: 1200px) {
   .topbar .btn.quiet .label {
     display: none;
   }
