@@ -16,17 +16,18 @@ A show editor: load a song, play it, and lay colored lights and flashes along it
 
 ## Positioning
 
-The editor writes the app's own show format (hold, off, flash, effects, groups) on the song's real timeline, with the waveform to aim at, and previews the wristband the way the app's Show screen does.
+The editor writes the app's own show format (hold, off, flash, effects, channels) on the song's real timeline, with the waveform to aim at, and previews the wristband the way the app's Show screen does.
 
 ## Operating Context
 
-Desktop browser; the editor is static files on a private server. Songs come from a file on the computer or from a Navidrome server on the same origin, so titles and artists match what Symfonium reports to the app.
+Desktop browser; the editor is static files on a private server. Songs come from a file on the computer or from a Navidrome server on the same origin, so titles and artists match what the music app reports.
 
 ## Capabilities and Constraints
 
 - Load a song from a file (MP3, FLAC, others the browser plays) or from Navidrome search; play, pause, seek; show position and duration.
 - Pick a color from presets (the app's presets and the colors the Music of the Spheres show uses) or any color; the wristband carries 6 bits per channel.
 - Lights (holds), effects (strobe, pulse, rainbow, police, twinkle, fire, confetti, glow) and flashes on a timeline, each with its start and length.
+- Advanced mode, off until turned on: a row for each wristband channel (1 to 31, up to 8 rows) besides the one for all. A channel's lights cover the ones for all on its wristbands only.
 - Select part of the sequence by click and drag; right-click menu with Save as macro. Macros are independent copies once placed (owner's choice), reusable in any song.
 - Export the show for the app (JSON, the app's Import); import an existing show to edit it.
 - Times the wristband supports: 0, 32, 96, 192, 480, 960, 2400, 3840 ms for attack, sustain and release.

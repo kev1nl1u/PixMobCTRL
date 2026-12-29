@@ -239,24 +239,26 @@ Every number a person reads uses `.num` (tabular figures) so readouts do not jit
 
 The screen is a two-row grid: a slim top bar (10px 16px padding, Outline Soft bottom border) and the workspace, which the timeline canvas fills completely (`position: absolute; inset: 0`). The page never scrolls.
 
-The timeline, top to bottom: the ruler (30px), the overview strip (18px, the whole song with the part on screen outlined), the waveform band, the Lights lane (about 42% of the usable height, at least 110px), the Flashes lane (16%, 72 to 112px), and 96px left free at the bottom for the dock. The waveform band keeps at least 210px (`WAVE_MIN`), because it is where the floating panels live. `Timeline.tsx` writes the top of the lanes to `--lanes-top` on the workspace on every layout change.
+The timeline, top to bottom: the ruler (30px), the overview strip (18px, the whole song with the part on screen outlined), the waveform band, the Lights lane (about 42% of the usable height, at least 110px), the Flashes lane (16%, 72 to 112px), and the dock's height plus 32px left free at the bottom. The waveform band keeps at least 210px (`WAVE_MIN`), because it is where the floating panels live. `Timeline.tsx` writes the top of the lanes to `--lanes-top` on the workspace on every layout change.
 
 Floating placement, all at a 16px gutter from the workspace edges and 54px from its top (below the ruler and overview):
 - **Macros** at the top left, 256px wide (220px under 900px), collapsible to its header.
 - **Wristband preview** at the top right, 248px wide (180px under 900px).
 - **Inspector** docked between them, 668px wide, right edge 280px from the right; 548px under 1280px; under 1180px it anchors 288px from the left at 340px wide.
 - Macros and inspector cap their height at `calc(var(--lanes-top) - 62px)` and scroll inside.
-- **Dock** centered at the bottom, 16px up, as wide as its content up to the workspace minus 32px, wrapping onto two rows if needed.
-- **Context menu** and **toasts** are transient; the toast sits centered 96px from the bottom, above the dock.
+- **Dock** centered at the bottom, 16px up, as wide as its content up to the workspace minus 32px, on two rows under 1240px (1340px with the effect list), colors on the second.
+- **Context menu** and **toasts** are transient; the toast sits centered above the dock.
+
+**Advanced mode** (the **Avanzata** toggle in the top bar) gives the lanes a row for all wristbands and one per channel, each 28 to 180px tall, with its lights over a slimmer band of flashes. The rows' names stand beside them in a 136px column that belongs to the timeline, and 30px under the last row hold the button that adds one.
 
 Inspector fields run in four columns, then three under 1280px, then two under 1180px. Spacing steps are 4, 8, 12, 16 and 24px, with 6px and 10px for tight control gaps inside the dock and fields.
 
-Breakpoints: 1279px (inspector three columns), 1179px (inspector moves left, two columns), 1100px (quiet top-bar buttons become icon-only), 900px (smaller preview and macros, shorter title, artist hidden), 700px (the empty state says a large screen and a mouse are needed), 560px (brand hidden, Export becomes icon-only).
+Breakpoints: 1340px and 1240px (dock on two rows), 1279px (inspector three columns), 1200px (quiet top-bar buttons become icon-only), 1179px (inspector moves left, two columns), 900px (smaller preview and macros, shorter title, artist hidden), 700px (the empty state says a large screen and a mouse are needed), 560px (brand hidden, Export becomes icon-only).
 
 ### Named Rules
-**The Waveform Band Rule.** Floating panels live only in the waveform band, above `--lanes-top`; the dock lives only in its reserved 96px at the bottom. Nothing persistent ever covers the Lights or Flashes lanes. Audit test: with every panel open, every light on screen is still visible and clickable.
+**The Waveform Band Rule.** Floating panels live only in the waveform band, above `--lanes-top`; the dock lives only in its reserved room at the bottom. Nothing persistent ever covers the Lights or Flashes lanes. Audit test: with every panel open, every light on screen is still visible and clickable.
 
-**The Timeline Owns the Screen Rule.** No sidebar, no docked toolbar column, no panel that pushes the timeline narrower. A new tool floats in the waveform band or joins the dock.
+**The Timeline Owns the Screen Rule.** No sidebar, no docked toolbar column, no panel that pushes the timeline narrower. The channels' names in advanced mode are part of it, as the ruler is. A new tool floats in the waveform band or joins the dock.
 
 ## Elevation & Depth
 
@@ -297,7 +299,7 @@ Chips (speed, tempo) are 32px pills, transparent with an Outline Soft border and
 
 ### Fields
 34px (40px in dialogs), Shell well, Outline Soft border, 10px radius, 10px side padding; hover Outline. Selects carry their own chevron drawn in Ink Muted. Labels sit 4px above in the Label style. The color field pairs a 34px color dot with the snapped hex.
-A confetti's colors replace it: 28px dots in flashing order, 8px apart, each changed by a click and removed by an 18px Shell Highest close badge that shows on hover or focus, then a 28px dashed plus ring that opens the presets as dock swatches below. The field spans two columns, or the whole row under 1280px.
+An effect's colors replace it: 28px dots in their order, 8px apart, each changed by a click and removed by an 18px Shell Highest close badge that shows on hover or focus, then a 28px dashed plus ring that opens the presets as dock swatches below. Strobe, pulse, twinkle, glow and police keep their last dot; the rainbow, fire and confetti can go without, and a note then says what they show. The field spans two columns, or the whole row under 1280px.
 
 ### Floating panel
 Shell Container, Outline Soft border, 20px radius, Float shadow, absolutely placed in the waveform band. Header: 600 title, optional count badge (Shell Highest pill, 12px), actions at the right, 10px 10px 6px 16px padding. Used by the macro list, the inspector and the wristband preview.
@@ -306,17 +308,19 @@ Shell Container, Outline Soft border, 20px radius, Float shadow, absolutely plac
 A 28px-radius floating pill bar at the bottom center: play, time readout, speed and tempo chips, the tool switch, the swatches, zoom, separated by 1px by 28px Outline Soft dividers. While playing it takes the Borrowed Light tint.
 
 ### Wristband preview (signature)
-A 248px floating panel holding a 124px canvas at 14px radius: the color at the playhead as a flat field, four radial LED glows whose strength follows the light's level, a 16% film grain, and a dark vignette at the edges, drawn as the app's Show screen draws it. Under it, the current time and the duration in the Label style with tabular figures.
+A 248px floating panel holding a 124px canvas at 14px radius: the color at the playhead as a flat field, four radial LED glows whose strength follows the light's level, a 16% film grain, and a dark vignette at the edges, drawn as the app's Show screen draws it. Under it, the current time and the duration in the Label style with tabular figures. Flashes play over the lights by the rules the guide page explains (`colorAt` in `src/preview.ts`).
 
 ### Timeline lanes (signature)
 Drawn on one canvas. The **ruler** carries Ink Faint 11px times (`m:ss`, plus tenths when zoomed in) on Outline Soft ticks. The **overview strip** shows every clip of the whole song in its own color on a Shell Container track, with the visible part outlined in LED White at 80% and the playhead as a 2px LED White bar; dragging it jumps anywhere. The **waveform** draws played peaks in Ink at 62% and unplayed peaks in Ink Muted at 32%. Beats show as 1px lines, every fourth brighter. Past the song's end the lanes dim under 35% black.
 
 The **Lights lane** (Shell Low) holds holds and effects as 6px-radius blocks: holds in their color, with a fade-in drawn as a dark gradient over the start and a fade-out as one over the end; effects as 3px stripes every 6px of their pattern on Shell High. A 22px **handle bar** runs along each light's top in its own color darkened to 42% (effects: near-black at 88%), carrying its length (and effect name) in 12px LED White; dragging the handle moves the light, the 7px **edges** resize it, and dragging its body selects a passage. The **Flashes lane** (#141413, between Shell and Shell Low) holds flashes as 4px-radius blocks at least 8px wide. Selected clips get a 2px LED White outline; selected lights add two 4px by 24px grips at their edges. A dragged range shades the lanes with LED White at 8% between two 60% edge lines. The **playhead** is a 2px LED White line with a downward triangle in the ruler.
 
+**Channel rows** (advanced mode). The row in use is one shell step lighter, in the canvas and in its name, which turns from Ink Muted to Ink; new lights go there. Each name (600 12px) follows a 10px dot in the color its wristband shows at the playhead, and on hover, focus or use shows two 22px buttons: one changes the channel's number, one takes the row away. A channel's row also shows the lights for all at 16%, as what plays where it has none of its own. Dragging a light up or down changes its channel. The preview shows the wristband of the row in use, named between the two times under it.
+
 **Snapping.** Moving, resizing, placing and inserting a macro pull to the nearest beat, clip edge or the playhead within 8px on screen; holding Alt places freely.
 
 ### Context menu
-Shell High, 14px radius, 6px padding, at least 220px wide, Float shadow. Items are 36px rows at 9px radius with a 20px icon, 10px gap and a right-aligned Ink Faint shortcut; hover or focus Shell Highest; disabled 40%. Groups split by an Outline Soft rule; a section can carry a Label-style caption.
+Shell High, 14px radius, 6px padding, at least 220px wide, Float shadow. Items are 36px rows at 9px radius with a 20px icon, 10px gap and a right-aligned Ink Faint shortcut; hover or focus Shell Highest; disabled 40%. The top bar's menu uses the same rows; its **Guida** item is a link that opens the guide page in a new tab. Groups split by an Outline Soft rule; a section can carry a Label-style caption.
 
 ### Toast
 Shell Highest, 14px radius, Float shadow, 12px 16px padding, at most 420px, centered above the dock. Rises 8px in over 220ms. An error toast takes a 50% Error border. It is hidden while a menu or dialog is open, and never intercepts the pointer.
@@ -326,6 +330,11 @@ A native modal dialog: Shell Container, 24px radius, Outline Soft border, Float 
 
 ### Empty state
 Before a song loads, the workspace is a drop zone: the Display heading, Body Large copy, the primary and default buttons for the three ways in, and pill chips for the app's own shows, each with a 14px dot in the show's color.
+
+### Guide page
+`guida.html`, a second page of the same build, opened in a new tab so the show stays open. Unlike the editor it scrolls. A top bar holds the brand and an **Apri l'editor** pill link (36px, Outline Soft border, Ink Muted, Ink on hover). Below, a 760px column starts 56px down with the Display heading and a 17px Ink Muted lede at 58ch; sections sit 56px apart under 600 22px headings, with body text at 16px, line-height 1.6 and a 66ch measure, and list markers in Ink Faint.
+
+Each example is a Shell Low box with an Outline Soft border at 14px radius, titled in 600 15px. It holds three strips beside a 96px column of labels in 600 12px Ink Faint, the last label in Ink Muted: Luci and Flash at 18px, Braccialetto at 34px, all at 6px radius. A time axis follows, every 0,5 s in 600 11px Ink Faint tabular figures, then a 14px Ink Muted caption. `colorAt` draws the strips from the lights alone, the flash alone and both together, so an example always shows what the preview does. Under 560px the gutters drop to 16px, the label column to 76px, and the keys stack. Both pages take their tokens from `src/tokens.css`.
 
 ## Do's and Don'ts
 
